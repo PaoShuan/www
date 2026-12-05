@@ -5,18 +5,24 @@
 
 # ---- 工作区管理物，不进仓库 ----
 .workbuddy/
-docs/
-_archive/
-_template/
-_materials/
+文档/
+_归档/
+_模板/
+_素材/
+_临时/
 _hub.html
 
 # ---- 临时与日志 ----
 _scratch/
+_临时/
 *.tmp
 *.log
 nul
 CON
+
+# ---- 临时克隆/试玩目录（自带 .git，不能提交）----
+# 统一放 _临时/，但万一手滑落在别处也挡一下
+_scratch_*/
 
 # ---- 依赖 ----
 node_modules/
@@ -45,6 +51,3 @@ desktop.ini
 # ---- 无损音频只留本地，上线用 mp3 ----
 *.flac
 *.wav
-
-# ---- 临时克隆/试玩目录（自带 .git，不能提交）----
-_scratch_*/

@@ -4,17 +4,19 @@
 # 仓库与工作区管理
 .git
 .gitignore
+.assetsignore
 .workbuddy
 .nojekyll
 wrangler.toml
 AGENTS.md
 README.md
 
-# 非站点的辅助目录
-_archive
-_template
-_materials
-docs
+# 非站点的辅助目录（中文名的这几个永远不该出现在网址里）
+_归档
+_模板
+_素材
+_临时
+文档
 
 # 作品内的工具与临时目录
 _tools
