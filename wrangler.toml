@@ -1,0 +1,7 @@
+# Cloudflare Worker 静态资源部署配置
+# 没有 main 入口 = 纯静态模式，wrangler 只上传 assets，不起 Worker 脚本
+name = "paoshuan-www"
+compatibility_date = "2026-12-05"
+
+[assets]
+directory = "."

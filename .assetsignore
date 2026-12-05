@@ -1,0 +1,23 @@
+# 部署时不上传的东西（语法同 .gitignore）
+# 只在 Cloudflare 打包 assets 时生效，不影响 git
+
+# 仓库与工作区管理
+.git
+.gitignore
+.workbuddy
+.nojekyll
+wrangler.toml
+AGENTS.md
+README.md
+
+# 非站点的辅助目录
+_archive
+_template
+docs
+
+# 作品内的工具与临时目录
+_tools
+_scratch
+node_modules
+*.mp4
+sheet*.png
