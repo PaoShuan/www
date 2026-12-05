@@ -428,7 +428,7 @@ footer .mark span{color:var(--red)}
   <div class="year" id="hudYear">2017</div>
 </div>
 
-<audio id="bgm" src="assets/audio/MONTAGEM-PARA-SLAP.mp3" preload="auto" loop></audio>
+<audio id="bgm" src="assets/audio/MONTAGEM-PARA-SLAP.mp3" preload="none" loop></audio>
 
 <!-- ================= 封面 ================= -->
 <section id="cover" data-act="00 ／ 封面" data-year="2017">
@@ -834,18 +834,23 @@ footer .mark span{color:var(--red)}
     grid.appendChild(frag);
   });
 
-  /* ---------- 揭示 ----------
+  /* ---------- 揭示（可反复） ----------
      .slam 初始被 clip-path 裁成零面积，IntersectionObserver 会把裁剪算进交集，
-     所以改为观察父容器，再给容器内所有 .slam 加 .in */
+     所以改为观察父容器，再给容器内所有 .slam 加 .in。
+     双向：进入超过阈值才播，完全离开视口（ratio 归零）才复位——
+     中间区间不做任何动作，避免元素卡在边界时反复增删类导致抖动。 */
   var io = new IntersectionObserver(function(es){
     es.forEach(function(e){
-      if (!e.isIntersecting) return;
       var el = e.target;
-      if (el.classList.contains('slam') || el.classList.contains('r')) el.classList.add('in');
-      else el.querySelectorAll('.slam').forEach(function(c){ c.classList.add('in'); });
-      io.unobserve(el);
+      var targets = (el.classList.contains('slam') || el.classList.contains('r'))
+        ? [el] : Array.prototype.slice.call(el.querySelectorAll('.slam'));
+      if (e.intersectionRatio >= .12){
+        targets.forEach(function(t){ t.classList.add('in'); });
+      } else if (e.intersectionRatio === 0){
+        targets.forEach(function(t){ t.classList.remove('in'); });
+      }
     });
-  },{threshold:.12, rootMargin:'0px 0px -6% 0px'});
+  },{threshold:[0,.12], rootMargin:'0px 0px -6% 0px'});
 
   document.querySelectorAll('.r').forEach(function(el){ io.observe(el); });
   var seen = new Set();
@@ -856,38 +861,52 @@ footer .mark span{color:var(--red)}
 
   var ioBand = new IntersectionObserver(function(es){
     es.forEach(function(e){
-      if (e.isIntersecting){ e.target.classList.add('on'); ioBand.unobserve(e.target); }
+      if (e.intersectionRatio >= .25) e.target.classList.add('on');
+      else if (e.intersectionRatio === 0) e.target.classList.remove('on');
     });
-  },{threshold:.25});
+  },{threshold:[0,.25]});
   document.querySelectorAll('.band').forEach(function(el){ ioBand.observe(el); });
 
+  /* 台阶柱子：离开视口时清掉定时器并把高度归零，回来才能重新长上去 */
+  var stTimers = [];
   var ioSt = new IntersectionObserver(function(es){
     es.forEach(function(e){
-      if (!e.isIntersecting) return;
-      e.target.querySelectorAll('.st i').forEach(function(bar,i){
-        setTimeout(function(){ bar.style.height = bar.dataset.h + '%'; }, i * 90);
-      });
-      ioSt.unobserve(e.target);
+      var bars = e.target.querySelectorAll('.st i');
+      stTimers.forEach(clearTimeout); stTimers.length = 0;
+      if (e.intersectionRatio >= .3){
+        Array.prototype.forEach.call(bars, function(bar,i){
+          stTimers.push(setTimeout(function(){ bar.style.height = bar.dataset.h + '%'; }, i * 90));
+        });
+      } else if (e.intersectionRatio === 0){
+        Array.prototype.forEach.call(bars, function(bar){ bar.style.height = '0'; });
+      }
     });
-  },{threshold:.3});
+  },{threshold:[0,.3]});
   ioSt.observe(stairs);
 
   /* ---------- 用户数计数器 ---------- */
   var cntEl = document.getElementById('userCnt');
+  /* 计数器：每次重新进入都从头数一遍；离开时取消动画并归零 */
+  var cntRaf = 0;
   var ioCnt = new IntersectionObserver(function(es){
     es.forEach(function(e){
-      if (!e.isIntersecting) return;
-      ioCnt.unobserve(e.target);
-      var end = 100000000, t0 = null, dur = 2200;
-      function step(ts){
-        if (!t0) t0 = ts;
-        var p = Math.min(1, (ts - t0) / dur);
-        cntEl.textContent = Math.round(end * (1 - Math.pow(1 - p, 4))).toLocaleString('en-US');
-        if (p < 1) requestAnimationFrame(step);
+      if (e.intersectionRatio >= .4){
+        if (cntRaf) cancelAnimationFrame(cntRaf);
+        var end = 100000000, t0 = null, dur = 2200;
+        cntEl.textContent = '0';
+        function step(ts){
+          if (!t0) t0 = ts;
+          var p = Math.min(1, (ts - t0) / dur);
+          cntEl.textContent = Math.round(end * (1 - Math.pow(1 - p, 4))).toLocaleString('en-US');
+          cntRaf = (p < 1) ? requestAnimationFrame(step) : 0;
+        }
+        cntRaf = requestAnimationFrame(step);
+      } else if (e.intersectionRatio === 0){
+        if (cntRaf) { cancelAnimationFrame(cntRaf); cntRaf = 0; }
+        cntEl.textContent = '0';
       }
-      requestAnimationFrame(step);
     });
-  },{threshold:.4});
+  },{threshold:[0,.4]});
   ioCnt.observe(cntEl);
 
   /* ---------- 楔子 + 斜切 + HUD ---------- */
