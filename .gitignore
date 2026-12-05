@@ -8,6 +8,7 @@
 docs/
 _archive/
 _template/
+_materials/
 _hub.html
 
 # ---- 临时与日志 ----
@@ -44,3 +45,6 @@ desktop.ini
 # ---- 无损音频只留本地，上线用 mp3 ----
 *.flac
 *.wav
+
+# ---- 临时克隆/试玩目录（自带 .git，不能提交）----
+_scratch_*/
