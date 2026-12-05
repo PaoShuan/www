@@ -3,7 +3,7 @@
 _tools/**/node_modules/
 _tools/**/*.mp4
 _tools/**/sheet*.png
-_scratch/
+_临时/
 
 .DS_Store
 Thumbs.db
