@@ -1,0 +1,9 @@
+# 站点资源都进版本控制，但工具链产物不进
+
+_tools/**/node_modules/
+_tools/**/*.mp4
+_tools/**/sheet*.png
+_scratch/
+
+.DS_Store
+Thumbs.db

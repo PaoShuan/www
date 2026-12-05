@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZhaWu — 作品</title>
+<meta name="description" content="个人小作品集：网页、可视化与实验。">
+<style>
+  :root{
+    --paper:#EDE6D6; --ink:#0E0E0E; --red:#D9281C;
+    --dim:#7d776c; --line:rgba(14,14,14,.13); --card:#F4EEE2;
+    --f:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei","SimHei",sans-serif;
+    --m:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper);color:var(--ink);font-family:var(--f);
+    font-weight:500;line-height:1.65;padding:clamp(32px,7vw,96px) clamp(20px,5vw,64px);
+    max-width:1000px;margin:0 auto;-webkit-font-smoothing:antialiased;
+  }
+  header{border-bottom:2px solid var(--ink);padding-bottom:22px;margin-bottom:8px}
+  .eyebrow{font-family:var(--m);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin-bottom:14px}
+  h1{font-size:clamp(30px,6vw,46px);font-weight:900;letter-spacing:-.02em;line-height:1.15}
+  .lede{margin-top:12px;font-size:14.5px;color:var(--dim);max-width:52ch}
+
+  .list{margin-top:36px}
+  a.work{
+    display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:baseline;
+    padding:22px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;
+    transition:background .18s,padding-left .18s;
+  }
+  a.work:hover{background:var(--card);padding-left:14px}
+  .title{font-size:19px;font-weight:800;letter-spacing:-.01em}
+  .title::after{content:" ↗";font-size:13px;color:var(--red);opacity:0;transition:opacity .18s}
+  a.work:hover .title::after{opacity:1}
+  .meta{font-family:var(--m);font-size:11px;color:var(--dim);letter-spacing:.05em;white-space:nowrap}
+  .desc{grid-column:1/-1;font-size:13.5px;color:var(--dim);margin-top:2px}
+
+  footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);
+         font-family:var(--m);font-size:11px;color:var(--dim);letter-spacing:.06em;
+         display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  @media (max-width:520px){
+    a.work{grid-template-columns:1fr}
+    .meta{justify-self:start}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">ZhaWu · Portfolio</div>
+    <h1>一些自己做的小东西</h1>
+    <p class="lede">网页、可视化、还有点实验性质的玩意儿。不定期更新。</p>
+  </header>
+
+  <main class="list">
+    <a class="work" href="llm-index-2030/index.html">
+      <span class="title">指数 — 大语言模型 2017—2030</span>
+      <span class="meta">2026 · 长页面</span>
+      <span class="desc">以滚动叙事呈现大模型的十年趋势，配乐节拍同步的视觉动效。单文件实现，零依赖。</span>
+    </a>
+  </main>
+
+  <footer>
+    <span>© ZhaWu</span>
+    <span>LATEST · 2026-12</span>
+  </footer>
+</body>
+</html>
