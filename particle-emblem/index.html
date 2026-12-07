@@ -422,7 +422,7 @@ function makeCropCanvas() {
   c.getContext("2d").drawImage(pendingImg, sx, sy, sw, sh, 0, 0, cw, ch);
   return c;
 }
-// 推荐粒子数：在工作尺寸下按「间距 3px」铺满图形需要多少个点
+// 推荐粒子数：工作尺寸下按「间距 3px」铺满图形估出基数，再 ×1.5（约 2.45px 间距），夹在 600–8000
 function recommendCount(src) {
   let [w, h] = fit(src.width, src.height, TH.maxSide);
   const longest = Math.max(w, h);
@@ -433,7 +433,7 @@ function recommendCount(src) {
   const { mask } = fgMask(data, w, h);
   const cell = 3; const occ = new Set();
   for (let i = 0; i < w * h; i++) if (mask[i]) { const xx = i % w, yy = (i / w) | 0; occ.add(((yy / cell) | 0) * 100000 + ((xx / cell) | 0)); }
-  return Math.max(600, Math.min(6000, occ.size));
+  return Math.max(600, Math.min(8000, Math.round(occ.size * 1.5)));
 }
 function updateRecommend() {
   const c = makeCropCanvas(); if (!c) return;
