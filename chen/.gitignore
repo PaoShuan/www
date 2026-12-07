@@ -1,0 +1,10 @@
+# 作品级忽略规则：资源进版本控制，工具链产物不进
+
+_tools/**/node_modules/
+_tools/**/*.mp4
+_tools/**/frames-*/
+_tools/**/sheet*.png
+_临时/
+
+.DS_Store
+Thumbs.db

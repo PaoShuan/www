@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>辰 · 司辰 — 一个住在电脑里的她</title>
+<meta name="description" content="辰（司辰）概念展示：她住在自己的核心里，每分钟醒一次，只追加不删行。她还没有脸。">
+<style>
+  :root{
+    --black:#050505; --ink:#EDEDED; --grey:#8A8A8A; --dim:#555; --faint:#333;
+    --hair:rgba(255,255,255,.16); --line:#2A2A2A;
+    --sig:#FF4A0A;
+    --paper:#E8E6E0; --paper-ink:#0E0E0E;
+    --f:"Archivo","Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei","SimHei",sans-serif;
+    --m:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    --beat:0; --bpulse:1; --down:0; --kick:0; --snare:0; --energy:0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{background:var(--black);color:var(--ink);font-family:var(--f);font-weight:500;
+       line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+  /* ═════ 启动页 ═════ */
+  .gate{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;
+        justify-content:flex-end;padding:clamp(24px,5vw,72px);
+        background:var(--black);transition:opacity .6s ease,visibility .6s}
+  .gate::before{content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+    background-size:22px 22px}
+  .gate::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
+  .gate > *{position:relative;z-index:1}
+  .gate .gl{font-family:var(--m);font-size:10.5px;letter-spacing:.24em;color:var(--dim);
+            position:absolute;top:clamp(24px,5vw,72px);left:clamp(24px,5vw,72px)}
+  .gate .gr{font-family:var(--m);font-size:10.5px;letter-spacing:.2em;color:var(--sig);
+            position:absolute;top:clamp(24px,5vw,72px);right:clamp(24px,5vw,72px)}
+  .gate .gt{font-size:clamp(30px,6.4vw,72px);font-weight:900;letter-spacing:-.02em;
+            line-height:1.05;color:#3A3A3A;margin-bottom:clamp(28px,5vw,56px)}
+  .gate .gt b{color:var(--ink);font-weight:900}
+  .gate .cta{display:inline-flex;align-items:center;gap:.7em;align-self:flex-start;
+             padding:.62em 1.25em;border:1px solid var(--ink);background:transparent;
+             color:var(--ink);font:inherit;font-size:clamp(17px,2.5vw,26px);font-weight:900;
+             letter-spacing:-.01em;cursor:pointer;transition:background .16s,color .16s}
+  .gate .cta:hover,.gate .cta:focus-visible{background:var(--ink);color:var(--black);outline:none}
+  .gate .cta .play{font-size:.8em;line-height:1}
+  .gate .beg{margin-top:.9em;font-size:clamp(14px,1.6vw,18px);font-weight:700;color:var(--sig)}
+  .gate .alt{margin-top:1.1em;font-size:clamp(12px,1.2vw,14px);color:var(--dim);
+             background:none;border:0;font:inherit;cursor:pointer;padding:.3em 0;
+             letter-spacing:.06em;text-align:left;transition:color .16s}
+  .gate .alt:hover,.gate .alt:focus-visible{color:var(--grey);outline:none}
+  .gate .gf{margin-top:clamp(24px,4vw,44px);font-family:var(--m);font-size:10.5px;
+            letter-spacing:.14em;color:var(--dim)}
+  .manual .gate,.auto .gate,.ending .gate{opacity:0;visibility:hidden;pointer-events:none}
+
+  /* ═════ 自动模式 ═════ */
+  .stage{position:relative}
+  .auto .stage{position:fixed;inset:0;overflow:hidden}
+  .scene{position:absolute;inset:0;opacity:0;visibility:hidden;overflow:hidden;
+         display:flex;flex-direction:column;justify-content:flex-end;
+         padding:clamp(22px,4.6vw,64px);
+         padding-bottom:clamp(64px,8.4vw,112px)}
+  .auto .scene.on{opacity:1;visibility:visible}
+  .scene > .say,.scene > .mid,.scene > .mono,.scene > .bots{position:relative;z-index:3}
+
+  /* ───── 第 4 层 · 背景仪表（全六场通用） ───── */
+  .bg-grid{position:absolute;inset:0;z-index:0;
+    background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+    background-size:clamp(28px,3.2vw,52px) clamp(28px,3.2vw,52px);
+    opacity:calc(.5 + .2 * var(--bpulse) + .3 * var(--kick))}
+  .bg-fine{position:absolute;inset:0;z-index:0;
+    background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+    background-size:clamp(14px,1.6vw,26px) clamp(14px,1.6vw,26px)}
+  .dots{position:absolute;inset:0;z-index:0;opacity:.5;
+    background-image:radial-gradient(rgba(255,255,255,.2) .6px,transparent .7px);
+    background-size:clamp(26px,3vw,48px) clamp(26px,3vw,48px)}
+  .vig{position:absolute;inset:0;z-index:1;pointer-events:none;
+       background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(0,0,0,.55) 100%)}
+  .flash{position:absolute;inset:0;z-index:1;pointer-events:none;background:#fff;
+         opacity:calc(var(--snare) * .035)}
+  .grain{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  /* 裁切角标：强拍张开 */
+  .crop{position:absolute;width:22px;height:22px;border:0 solid var(--grey);z-index:2;
+        transition:transform .1s}
+  .crop.tl{left:clamp(16px,2.4vw,32px);top:clamp(16px,2.4vw,32px);border-left-width:1px;border-top-width:1px;
+           transform:translate(calc(var(--down) * -3px),calc(var(--down) * -3px))}
+  .crop.tr{right:clamp(16px,2.4vw,32px);top:clamp(16px,2.4vw,32px);border-right-width:1px;border-top-width:1px;
+           transform:translate(calc(var(--down) * 3px),calc(var(--down) * -3px))}
+  .crop.bl{left:clamp(16px,2.4vw,32px);bottom:clamp(16px,2.4vw,32px);border-left-width:1px;border-bottom-width:1px;
+           transform:translate(calc(var(--down) * -3px),calc(var(--down) * 3px))}
+  .crop.br{right:clamp(16px,2.4vw,32px);bottom:clamp(16px,2.4vw,32px);border-right-width:1px;border-bottom-width:1px;
+           transform:translate(calc(var(--down) * 3px),calc(var(--down) * 3px))}
+
+  /* 扫描线 */
+  .scan{position:absolute;left:0;right:0;top:0;height:1px;z-index:2;pointer-events:none;
+        background:linear-gradient(90deg,transparent,rgba(255,255,255,.22) 20%,rgba(255,255,255,.22) 80%,transparent)}
+  /* 十字准星 */
+  .cross{position:absolute;left:50%;top:46%;z-index:2;pointer-events:none;--gap:.6;
+         width:0;height:0}
+  .cross i{position:absolute;background:rgba(255,255,255,.2)}
+  .cross i:nth-child(1){left:-1px;top:calc(var(--gap) * -1 * 14px);width:1px;height:14px}
+  .cross i:nth-child(2){left:-1px;top:calc(var(--gap) * 14px);width:1px;height:14px}
+  .cross i:nth-child(3){top:-1px;left:calc(var(--gap) * -1 * 14px);height:1px;width:14px}
+  .cross i:nth-child(4){top:-1px;left:calc(var(--gap) * 14px);height:1px;width:14px}
+  /* 竖排刻度尺 */
+  .ruler{position:absolute;left:clamp(10px,1.2vw,18px);top:14%;bottom:14%;width:6px;z-index:2;
+         display:flex;flex-direction:column;gap:1.2cqh;opacity:.5}
+  .ruler i{display:block;height:1px;background:#3A3A3A;flex:none}
+  .ruler i.m{background:#7A7A7A;width:6px}
+  .ruler i:not(.m){width:3px}
+  /* 电平条 */
+  .meter{position:absolute;right:clamp(10px,1.2vw,18px);top:26%;bottom:26%;width:5px;z-index:2;
+         display:flex;flex-direction:column-reverse;gap:2px;opacity:.75}
+  .meter i{display:block;flex:1;background:#1E1E1E}
+  .meter i.on{background:#8A8A8A}
+  .meter i.hot{background:var(--sig)}
+
+  /* ───── 边角读数 ───── */
+  .mono{font-family:var(--m);font-size:clamp(9.5px,.82vw,12px);letter-spacing:.13em;
+        color:var(--dim);line-height:1.55}
+  .mono.sig{color:var(--sig)} .mono.ink{color:var(--grey)}
+  .lab{position:absolute;z-index:4}
+  .lab.tl{left:clamp(34px,5vw,70px);top:clamp(30px,4.6vw,64px)}
+  .lab.tr{right:clamp(34px,5vw,70px);top:clamp(96px,11.4vw,156px);text-align:right}
+
+  /* 引线标注 */
+  .note{position:absolute;z-index:4;font-family:var(--m);font-size:clamp(9px,.78vw,11.5px);
+        letter-spacing:.1em;color:var(--grey);white-space:nowrap;line-height:1.5}
+  .note::before{content:"";position:absolute;right:100%;top:50%;width:clamp(24px,3.4vw,56px);
+                height:1px;background:#3A3A3A;margin-right:.7em}
+  .note b{color:var(--ink);font-weight:400}
+  .note .k{color:var(--dim)}
+
+  /* 段落标题卡 */
+  .titlecard{position:fixed;left:50%;top:clamp(64px,9vw,128px);transform:translateX(-50%);z-index:19;
+             font-family:var(--m);font-size:clamp(11px,1.1vw,15px);letter-spacing:.34em;
+             color:var(--ink);opacity:0;pointer-events:none;white-space:nowrap}
+  .titlecard.show{animation:tc 1.5s cubic-bezier(.16,1,.3,1) forwards}
+  @keyframes tc{0%{opacity:0;letter-spacing:.6em}18%{opacity:1;letter-spacing:.34em}
+                70%{opacity:1}100%{opacity:0}}
+  .manual .titlecard{display:none}
+
+  /* ───── 第 1 层 · 文案 ───── */
+  .say{font-weight:900;letter-spacing:-.01em;line-height:1.2}
+  .ln{display:block;opacity:0;transform:translateY(.5em);
+      transition:opacity .34s cubic-bezier(.16,1,.3,1),transform .34s cubic-bezier(.16,1,.3,1),
+                 color .5s ease}
+  .ln.xl{font-size:clamp(40px,9vw,132px);font-weight:900}
+  .ln.lg{font-size:clamp(26px,5vw,72px);font-weight:900}
+  .ln.md{font-size:clamp(18px,3.2vw,46px);font-weight:900}
+  .ln.sm{font-size:clamp(14px,2.2vw,30px);font-weight:700}
+  .ln.in{opacity:1;transform:none}
+  .ln.past{opacity:.42}
+  .ln .g{color:var(--grey)} .ln .d{color:var(--dim)} .ln .sig{color:var(--sig)}
+  .ln .w{color:#fff}
+  .manual .ln{opacity:1!important;transform:none!important;transition:none;
+              clip-path:none!important}
+  .manual .ln.past{opacity:1}
+  .manual .say{display:block!important;position:relative;z-index:3}
+
+  /* ═════ HUD ═════ */
+  .hud{position:fixed;right:clamp(34px,5vw,70px);top:clamp(56px,6.6vw,92px);z-index:20;
+       text-align:right;font-family:var(--m);font-size:clamp(9.5px,.82vw,12px);
+       letter-spacing:.13em;color:var(--dim);line-height:1.65;opacity:0;transition:opacity .4s}
+  .auto .hud{opacity:1}
+  .hud b{color:var(--sig);font-weight:400}
+  .prog{position:fixed;left:0;right:0;bottom:0;height:1px;z-index:20;background:#1A1A1A;
+        opacity:0;transition:opacity .4s}
+  .auto .prog{opacity:1}
+  .prog i{display:block;height:100%;background:var(--sig);transform-origin:left center;transform:scaleX(0)}
+
+  /* ═════ 歌词层 ═════ */
+  .lyric{position:fixed;left:clamp(34px,5vw,70px);bottom:clamp(30px,4.4vw,58px);z-index:18;
+         font-family:var(--m);font-size:clamp(11px,1.05vw,15px);letter-spacing:.06em;
+         color:#9A9A9A;opacity:0;transition:opacity .22s;white-space:nowrap;
+         max-width:calc(100vw - 70px);overflow:hidden;text-overflow:ellipsis}
+  .auto .lyric.on{opacity:1}
+  .lyric .tc{color:#666;margin-right:1.1em;font-size:.86em}
+  .lyric span{color:#9A9A9A;transition:color .1s}
+  .lyric span.past{color:#C9C9C9}
+  .lyric span.now{color:var(--sig)}
+
+  /* ═════ 第 2 层 · 中景装置 ═════ */
+  .mid{position:relative;margin-bottom:clamp(20px,3vw,44px)}
+
+  /* 场 1 · 方阵 3×8 */
+  .bots{display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(5px,.7vw,11px);
+        max-width:clamp(280px,46vw,680px);margin-bottom:clamp(18px,2.6vw,40px)}
+  .bot{aspect-ratio:1;border:1px solid var(--line);position:relative;
+       transition:border-color .12s,background .12s}
+  .bot i{position:absolute;left:.45em;top:.25em;font-family:var(--m);font-size:8.5px;
+         color:var(--faint);font-style:normal}
+  .bot.on{border-color:var(--ink);background:rgba(255,255,255,.05)}
+  .bot.on::before{content:"";position:absolute;left:50%;top:50%;width:38%;height:1px;
+                  background:var(--ink);transform:translate(-50%,-50%)}
+  .bot.on i{color:var(--grey)}
+  /* 场 1 · 平线（自主性 0） */
+  .flat{position:absolute;left:clamp(34px,5vw,70px);right:52%;bottom:clamp(96px,12.4vw,176px);height:clamp(14px,1.8vw,26px);z-index:2}
+  .flat svg{width:100%;height:100%;overflow:visible}
+  .flat .ln0{stroke:#4A4A4A;stroke-width:1;fill:none}
+
+  /* 场 2 · 收拢的环 */
+  .focus{position:absolute;left:50%;top:40%;z-index:2;transform:translate(-50%,-50%);
+         width:clamp(200px,36vw,540px);height:clamp(200px,36vw,540px)}
+  .focus i{position:absolute;left:50%;top:50%;border-radius:50%;border:1px solid #3A3A3A;
+           transform:translate(-50%,-50%)}
+  .focus i:nth-child(1){width:100%;height:100%}
+  .focus i:nth-child(2){width:66%;height:66%;border-style:dashed}
+  .focus i:nth-child(3){width:32%;height:32%}
+  .focus i:nth-child(4){width:5px;height:5px;background:var(--sig);border:0}
+
+  /* 场 3 · 折线 + P(doom) 阶梯 */
+  .trace{position:absolute;inset:0;z-index:2;width:100%;height:100%}
+  .pdoom{position:absolute;right:clamp(34px,5vw,70px);top:30%;z-index:4;text-align:right;
+         font-family:var(--m);font-size:clamp(9.5px,.82vw,12px);letter-spacing:.13em;color:var(--dim)}
+  .pdoom .v{font-size:clamp(22px,3.4vw,50px);font-weight:400;color:var(--ink);letter-spacing:-.02em;
+            line-height:1.1;font-family:var(--m)}
+  .pdoom .v.up{color:var(--sig)}
+  .pdoom .st{display:flex;gap:3px;justify-content:flex-end;margin-top:.5em}
+  .pdoom .st i{width:clamp(14px,1.6vw,24px);height:2px;background:#2A2A2A}
+  .pdoom .st i.on{background:var(--ink)}
+  .pdoom .st i.cur{background:var(--sig)}
+
+  /* 场 4 · 版本栈 + 三段闸 */
+  .stack{display:flex;flex-direction:column;gap:clamp(4px,.6vw,9px);max-width:clamp(280px,44vw,620px)}
+  .ver{display:flex;align-items:center;gap:clamp(8px,1vw,14px);font-family:var(--m);
+       font-size:clamp(10.5px,.95vw,14px);letter-spacing:.1em;color:var(--grey);
+       opacity:0;transform:translateX(-.8em);transition:opacity .3s,transform .3s}
+  .ver.in{opacity:1;transform:none}
+  .ver .id{color:var(--ink);width:2.6em;flex:none}
+  .ver .bar{flex:1;height:1px;background:#5A5A5A;position:relative}
+  .ver .bar::after{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;
+                   border-radius:50%;border:1px solid var(--ink);background:var(--black)}
+  .ver.cur .id{color:var(--sig)} .ver.cur .bar{background:var(--sig)}
+  .ver.cur .bar::after{border-color:var(--sig);background:var(--sig)}
+  .ver.old{opacity:.62}
+  .ver.old .bar{background:repeating-linear-gradient(90deg,#5A5A5A 0 3px,transparent 3px 6px)}
+  .ver.old .id{text-decoration:line-through;text-decoration-color:#8A8A8A;color:var(--grey)}
+  .gate3{display:flex;align-items:center;gap:clamp(6px,.8vw,12px);margin-top:clamp(12px,1.8vw,26px);
+         font-family:var(--m);font-size:clamp(10.5px,.95vw,14px);letter-spacing:.14em;color:var(--dim)}
+  .gate3 i{width:clamp(30px,4vw,62px);height:1px;background:#4A4A4A;display:block}
+  .gate3 span{transition:color .3s}
+  .gate3 span.on{color:var(--ink)}
+  .gate3 span.cur{color:var(--sig)}
+  .gate3 i.on{background:var(--ink)}
+
+  /* 场 5 · 双线 + 残差柱 */
+  .duo{position:relative;height:clamp(100px,15vw,200px)}
+  .duo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .duo .ax{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line)}
+  .duo .ax::before{content:"";position:absolute;left:0;bottom:0;width:1px;height:100%;background:var(--line)}
+  .duo .k{position:absolute;top:-1.9em;font-family:var(--m);font-size:clamp(9.5px,.82vw,12px);
+          letter-spacing:.13em}
+  .duo .k.exp{left:0;color:var(--grey)} .duo .k.fb{right:0;color:var(--sig)}
+  .duo .base{position:absolute;left:0;right:0;bottom:14%;height:1px;
+             background:repeating-linear-gradient(90deg,#3A3A3A 0 2px,transparent 2px 7px)}
+  .duo .baselab{position:absolute;right:0;bottom:calc(14% + .4em);font-family:var(--m);
+                font-size:clamp(8.5px,.72vw,10.5px);letter-spacing:.12em;color:var(--faint)}
+  .gauge{display:flex;align-items:center;gap:clamp(10px,1.4vw,20px);margin-top:clamp(12px,1.6vw,22px);
+         font-family:var(--m);font-size:clamp(9.5px,.86vw,12.5px);letter-spacing:.13em;color:var(--dim)}
+  .gauge .dial{width:clamp(34px,4.4vw,64px);height:clamp(18px,2.3vw,34px);border:1px solid var(--line);
+               border-bottom:0;border-radius:clamp(34px,4.4vw,64px) clamp(34px,4.4vw,64px) 0 0;
+               position:relative;flex:none;opacity:.55}
+  .gauge .dial::after{content:"";position:absolute;left:50%;bottom:0;width:1px;height:70%;
+                      background:#3A3A3A;transform-origin:bottom center}
+  .gauge .x{text-decoration:line-through;text-decoration-color:var(--sig);color:var(--grey)}
+
+  /* 场 6 · 圆环 + 围栏 */
+  .ring{position:absolute;left:50%;top:42%;z-index:2;transform:translate(-50%,-50%);
+        width:clamp(190px,34vw,520px);height:clamp(190px,34vw,520px)}
+  .ring .r{position:absolute;left:50%;top:50%;border-radius:50%;border:1px solid #3A3A3A;
+           transform:translate(-50%,-50%)}
+  .ring .r1{width:100%;height:100%;border-color:#5A5A5A}
+  .ring .r2{width:66%;height:66%} .ring .r3{width:32%;height:32%}
+  .ring .pt{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;
+            border-radius:50%;background:var(--sig)}
+  .ring .pt.b{width:4px;height:4px;margin:-2px 0 0 -2px;background:var(--grey)}
+  .ring .tick{position:absolute;left:50%;top:50%;width:1px;height:7px;background:#3A3A3A;
+              transform-origin:center center}
+  .fence{position:absolute;left:0;right:0;top:16%;bottom:22%;z-index:2;pointer-events:none}
+  .fence i{position:absolute;bottom:0;width:1px;background:#262626}
+  .fence b{position:absolute;left:0;right:0;height:1px;background:#262626}
+
+
+  /* ═════ 律动曲线：每场的视觉中心，跟强拍阶梯上升 + kick 抖动 ═════ */
+  .pulse{position:absolute;inset:0;z-index:1;pointer-events:none;will-change:transform}
+  .pulse svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .pulse .pl{fill:none;stroke:rgba(255,255,255,.42);stroke-width:1.5;
+             stroke-dasharray:2600;stroke-dashoffset:2600;
+             transition:stroke-dashoffset .5s cubic-bezier(.2,.8,.2,1)}
+  .pulse .pl.ghost{fill:none;stroke:rgba(255,255,255,.1);stroke-width:9;stroke-dasharray:none}
+  .pulse .pt{fill:var(--sig)}
+  .pulse .halo{fill:none;stroke:var(--sig);stroke-width:1;opacity:.45}
+  .pulse .drop{stroke:rgba(255,74,10,.38);stroke-width:1;stroke-dasharray:3 5}
+  .pulse .ticks{stroke:rgba(255,255,255,.2);stroke-width:1}
+  .pulse .ticklab{font-family:var(--m);font-size:11px;fill:rgba(255,255,255,.28);
+                  letter-spacing:.1em}
+  .manual .pulse .pl{stroke-dashoffset:0;transition:none}
+
+
+  /* ═════ 参照 llm-index-2030 的手法：slam 砸入 + 数字滚动 ═════ */
+  /* 文字从下往上"砸"出来（clip-path），比淡入有力得多 */
+  .ln.slam{opacity:1;transform:translateY(38%);clip-path:inset(0 0 100% 0);
+           transition:clip-path .62s cubic-bezier(.19,1,.22,1),transform .62s cubic-bezier(.19,1,.22,1)}
+  .on .ln.slam{clip-path:inset(-20% -20% -20% -20%);transform:none}
+  .ln.slam.past{opacity:.42}
+  /* 大字时刻：每场的视觉爆点 */
+  .ln.huge{font-size:clamp(54px,11.5vw,176px);font-weight:900;letter-spacing:-.03em;line-height:.98}
+  .ln.big{font-size:clamp(34px,6.2vw,96px);font-weight:900;letter-spacing:-.02em;line-height:1.08}
+
+  /* ═════ 场 7 · 留白：抽掉一切动效 ═════ */
+  .scene.still .bg-grid,.scene.still .dots,.scene.still .crop,
+  .scene.still .scan,.scene.still .cross,.scene.still .ruler,.scene.still .meter,
+  .scene.still .pulse,.scene.still .flash{opacity:0!important;animation:none!important}
+  .scene.still .vig{opacity:1}
+  .void{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:2;
+        width:clamp(120px,20vw,300px);height:clamp(120px,20vw,300px)}
+  .void .o{position:absolute;inset:0;border-radius:50%;border:1px solid #1E1E1E}
+  .void .o2{position:absolute;inset:26%;border-radius:50%;border:1px solid #262626}
+  .void .c{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;
+           border-radius:50%;background:#4A4A4A}
+  .void .lab{position:absolute;left:50%;top:calc(100% + clamp(14px,2vw,28px));transform:translateX(-50%);
+             font-family:var(--m);font-size:clamp(9.5px,.82vw,12px);letter-spacing:.2em;
+             color:var(--faint);white-space:nowrap}
+
+  /* ═════ 场 8 · 43 块图纸 ═════ */
+  .blue{position:absolute;left:52%;right:clamp(70px,9vw,140px);top:13%;
+         z-index:2;display:grid;grid-template-columns:repeat(11,1fr);
+         gap:clamp(2px,.3vw,5px)}
+  .blue i{display:block;aspect-ratio:1;border:1px solid #2E2E2E;position:relative}
+  .blue i.done{border-color:#8A8A8A;background:rgba(255,255,255,.09)}
+  .blue i.rev{border-color:var(--sig);background:rgba(255,74,10,.14)}
+  .blue i.open{border-style:dashed;border-color:#3A3A3A}
+  .blue i::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#3A3A3A}
+  .blue i.done::after{background:#8A8A8A}
+  .blue i.rev::after{background:var(--sig)}
+  .blue i.open::after{background:transparent}
+  .stat{display:flex;gap:clamp(34px,5.6vw,92px);margin-bottom:clamp(14px,2vw,28px);flex-wrap:wrap}
+  .stat .s{min-width:0}
+  .stat .n{font-family:var(--m);font-size:clamp(26px,4.4vw,68px);font-weight:400;line-height:.9;
+           letter-spacing:-.02em;color:var(--ink)}
+  .stat .n.sig{color:var(--sig)}
+  .stat .n.dim{color:#4A4A4A}
+  .stat .t{font-family:var(--m);font-size:clamp(9.5px,.82vw,12px);letter-spacing:.14em;
+           color:var(--dim);margin-top:.5em;white-space:nowrap}
+
+  /* ═════ 场 9 · 围栏被撞 ═════ */
+  .wall{position:absolute;left:clamp(34px,5vw,70px);right:clamp(90px,12vw,190px);top:12%;
+        height:clamp(100px,15vw,210px);z-index:2;pointer-events:none}
+  .wall i{position:absolute;bottom:0;width:1px;background:#3A3A3A;transition:background .12s}
+  .wall i.hit{background:var(--sig)}
+  .wall b{position:absolute;left:0;right:0;height:1px;background:#3A3A3A}
+  .wall .ball{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;
+              background:var(--sig)}
+  .wall .ball .h{position:absolute;inset:-14px;border-radius:50%;border:1px solid var(--sig);opacity:.4}
+  .no{position:absolute;right:clamp(90px,12vw,190px);top:20%;z-index:3;
+      font-size:clamp(90px,15vw,240px);font-weight:900;line-height:.86;letter-spacing:-.04em;
+      color:var(--sig);opacity:0}
+  .no.on{opacity:1;animation:nob .5s cubic-bezier(.19,1,.22,1) both}
+  @keyframes nob{0%{transform:scale(1.5) rotate(-6deg);opacity:0}
+                 40%{transform:scale(.96) rotate(1deg);opacity:1}
+                 100%{transform:scale(1) rotate(0);opacity:1}}
+
+  /* ═════ 场 10 · 说明书 vs 剧本 ═════ */
+  .duo2{position:absolute;left:54%;right:clamp(70px,9vw,140px);top:12%;
+        z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,32px)}
+  .duo2 .col{border-top:1px solid var(--line);padding-top:clamp(10px,1.4vw,20px)}
+  .duo2 .col.hd{border-top-color:var(--ink)}
+  .duo2 .col.sc{border-top-color:var(--sig)}
+  .duo2 .h{font-family:var(--m);font-size:clamp(10px,.9vw,13px);letter-spacing:.18em;
+           color:var(--dim);margin-bottom:clamp(8px,1.2vw,18px)}
+  .duo2 .col.hd .h{color:var(--ink)}
+  .duo2 .col.sc .h{color:var(--sig)}
+  .duo2 .it{font-size:clamp(13px,1.5vw,21px);line-height:2.1;color:var(--grey);
+            opacity:0;transform:translateX(-.6em);
+            transition:opacity .32s ease,transform .42s cubic-bezier(.19,1,.22,1)}
+  .duo2 .it.in{opacity:1;transform:none}
+  .duo2 .col.sc .it{color:#6A6A6A}
+  /* b304 stop bar：剧本整列被划掉 */
+  .duo2 .col.sc.kill .it{color:#333;text-decoration:line-through;
+                          text-decoration-color:var(--sig);text-decoration-thickness:1px}
+  .duo2 .col.sc.kill .h{color:#444;text-decoration:line-through;text-decoration-color:var(--sig)}
+  .duo2 .slash{position:absolute;left:-6%;right:-6%;top:50%;height:1px;background:var(--sig);
+               transform:scaleX(0);transform-origin:left center;
+               transition:transform .32s cubic-bezier(.19,1,.22,1)}
+  .duo2 .col.sc.kill .slash{transform:scaleX(1)}
+
+  /* ═════ 场 11 · 余韵 ═════ */
+  .seed{position:absolute;left:70%;top:38%;transform:translate(-50%,-50%);z-index:2;
+        width:clamp(150px,24vw,360px);height:clamp(150px,24vw,360px)}
+  .seed .o{position:absolute;inset:0;border-radius:50%;border:1px solid #1C1C1C}
+  .seed .o2{position:absolute;inset:18%;border-radius:50%;border:1px dashed #2A2A2A}
+  .seed .o3{position:absolute;inset:38%;border-radius:50%;border:1px solid #333}
+  .seed .c{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;
+           border-radius:50%;background:var(--sig)}
+  .seed .h{position:absolute;left:50%;top:50%;width:100%;height:100%;margin:-50% 0 0 -50%;
+           border-radius:50%;border:1px solid var(--sig);opacity:0}
+  .last{font-size:clamp(38px,7.2vw,116px);font-weight:900;letter-spacing:-.03em;line-height:1.02;
+        color:var(--ink);white-space:nowrap}
+.last .dot{color:var(--sig);margin-left:-.04em}
+  .last .dot{color:var(--sig)}
+
+  /* ═════ 手动模式 ═════ */
+  .manual .stage{position:static}
+  .manual .scene{position:relative;inset:auto;opacity:1;visibility:visible;
+                 min-height:min(62vh,560px);border-bottom:1px solid #1A1A1A;
+                 padding:clamp(40px,7vw,96px) clamp(22px,4.6vw,64px);
+                 padding-bottom:clamp(36px,6vw,88px)}
+  /* 手动模式下，场内的绝对定位装置收成静态流，避免重叠 */
+  .manual .scene .bots,.manual .scene .flat,.manual .scene .ring,
+  .manual .scene .fence,.manual .scene .wall,.manual .scene .blue,
+  .manual .scene .duo,.manual .scene .duo2,.manual .scene .void,
+  .manual .scene .seed,.manual .scene .stack,.manual .scene .no,
+  .manual .scene .note,.manual .scene .lab,.manual .scene .pulse{
+    position:relative!important;left:auto!important;right:auto!important;
+    top:auto!important;bottom:auto!important;transform:none!important;
+    margin:0 0 clamp(14px,2vw,26px)}
+  .manual .scene .no{display:none}
+  .manual .scene .wall,.manual .scene .fence,.manual .scene .void,
+  .manual .scene .seed,.manual .scene .flat{display:none}
+  .manual .scene .pulse{display:none}
+  .manual .scene .blue{max-width:520px}
+  .manual .scene .ring{width:clamp(140px,22vw,260px);height:clamp(140px,22vw,260px);
+                       margin:0 auto clamp(14px,2vw,26px)}
+  .manual .scene .wall i,.manual .scene .wall b{display:none}
+  /* 手动页顶部：跳到附录的锚点 */
+  .toapp{position:fixed;right:clamp(16px,2.4vw,32px);bottom:clamp(16px,2.4vw,32px);
+         z-index:40;font-family:var(--m);font-size:11px;letter-spacing:.16em;
+         padding:.6em .9em;background:var(--paper);color:var(--paper-ink);
+         text-decoration:none;border:0;cursor:pointer;opacity:.9;
+         transition:opacity .2s,transform .2s}
+  .toapp:hover{opacity:1;transform:translateY(-2px)}
+  .auto .toapp,.ending .toapp,.start .toapp{display:none}
+  .manual .hud,.manual .prog,.manual .lyric,.manual .titlecard{display:none}
+  .manual .scan,.manual .cross,.manual .ruler,.manual .meter{display:none}
+  .manual .bot{opacity:1}
+  .manual .ver{opacity:1;transform:none}
+  .manual .trace,.manual .duo svg{opacity:1}
+  .doc{display:none}
+  .manual .doc{display:block;background:var(--paper);color:var(--paper-ink);
+               padding:clamp(36px,7vw,110px) clamp(22px,5vw,64px)}
+  .doc .wrap{max-width:900px;margin:0 auto}
+  .doc .dn{font-family:var(--m);font-size:11px;letter-spacing:.22em;color:#666}
+  .doc .rule{height:1px;background:var(--paper-ink);margin:14px 0 26px}
+  .doc h2{font-size:clamp(26px,4.6vw,40px);font-weight:900;letter-spacing:-.02em;line-height:1.18}
+  .doc p{margin-top:16px;font-size:15.5px;line-height:1.85;color:#2A2A2A;max-width:56ch}
+  .doc p b{font-weight:800;color:var(--paper-ink)}
+  .doc .rows{margin-top:26px;border-top:1px solid rgba(0,0,0,.16)}
+  .doc .row{display:flex;gap:18px;align-items:baseline;padding:13px 0;
+            border-bottom:1px solid rgba(0,0,0,.16);font-size:15px}
+  .doc .row .k{font-family:var(--m);font-size:11.5px;letter-spacing:.14em;color:#666;width:5.2em;flex:none}
+  .doc .row .v{font-weight:700}
+  .doc .row .v span{font-family:var(--m);font-weight:400;color:#666;font-size:12.5px;margin-left:.5em}
+  .doc .more{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .doc .btn{font:inherit;font-size:14px;font-weight:800;padding:.6em 1.2em;cursor:pointer;
+            border:1px solid var(--paper-ink);background:transparent;color:var(--paper-ink);
+            transition:background .16s,color .16s}
+  .doc .btn:hover{background:var(--paper-ink);color:var(--paper)}
+  .doc .btn.pri{background:var(--paper-ink);color:var(--paper)}
+  .doc .btn.pri:hover{background:var(--sig);border-color:var(--sig);color:#fff}
+  .doc .fin{margin-top:18px;font-family:var(--m);font-size:11px;letter-spacing:.1em;color:#777;line-height:1.9}
+  .doc .fin a{color:#555}
+
+
+  /* ═════ 手动页（档案纸）· 参照 llm-index-2030 的滚动入场 ═════ */
+  .doc .lede{font-size:clamp(19px,2.6vw,30px);font-weight:900;line-height:1.5;
+             letter-spacing:-.01em;margin-top:22px;max-width:26em}
+  .doc .lede b{color:var(--sig)}
+  .doc .blk{padding:clamp(34px,6vw,76px) 0;border-top:1px solid rgba(0,0,0,.14)}
+  .doc .blk:first-of-type{border-top:0}
+  .doc .bh{display:flex;align-items:baseline;gap:clamp(12px,2vw,28px);flex-wrap:wrap}
+  .doc .bn{font-family:var(--m);font-size:clamp(30px,5.4vw,64px);line-height:.86;
+           letter-spacing:-.02em;color:var(--paper-ink)}
+  .doc .bt{font-size:clamp(17px,2.4vw,28px);font-weight:900;letter-spacing:-.01em}
+  .doc .bq{margin-top:clamp(16px,2.4vw,30px);font-size:clamp(17px,2.3vw,27px);
+           font-weight:900;line-height:1.5;letter-spacing:-.01em;
+           border-left:4px solid var(--sig);padding-left:clamp(12px,1.6vw,22px);
+           max-width:24em}
+  .doc .bq em{font-style:normal;color:var(--sig)}
+  .doc .bp{margin-top:16px;font-size:15.5px;line-height:1.9;color:#2A2A2A;max-width:56ch}
+  .doc .bp b{font-weight:800;color:var(--paper-ink)}
+  .doc .bp + .bp{margin-top:10px}
+  .doc .src{margin-top:14px;font-family:var(--m);font-size:10.5px;letter-spacing:.14em;color:#8A8478}
+  .doc .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2vw,32px);
+             margin-top:clamp(18px,2.6vw,34px);border-top:2px solid var(--paper-ink);
+             padding-top:clamp(12px,1.8vw,24px)}
+  .doc .trio div{font-size:13.5px;line-height:1.75;color:#2A2A2A}
+  .doc .trio b{display:block;font-size:clamp(15px,1.6vw,19px);font-weight:900;
+               color:var(--paper-ink);margin-bottom:.3em}
+  @media (max-width:720px){.doc .trio{grid-template-columns:1fr}}
+  /* 滚动入场：淡入 + 上移，和 llm-index-2030 同款 */
+  .doc .rv{opacity:0;transform:translateY(34px);
+           transition:opacity .5s ease,transform .8s cubic-bezier(.19,1,.22,1)}
+  .doc .rv.in{opacity:1;transform:none}
+  .doc .rv.d1{transition-delay:.06s}.doc .rv.d2{transition-delay:.12s}
+  .doc .rv.d3{transition-delay:.18s}.doc .rv.d4{transition-delay:.24s}
+  /* 进度条 */
+  .doc .prog2{margin-top:clamp(18px,2.6vw,34px);display:grid;gap:clamp(12px,1.6vw,20px)}
+  .doc .pg{display:grid;grid-template-columns:5.2em 1fr auto;gap:clamp(10px,1.4vw,20px);
+           align-items:center}
+  .doc .pg .k{font-family:var(--m);font-size:11.5px;letter-spacing:.14em;color:#666}
+  .doc .pg .bar{height:8px;background:rgba(0,0,0,.1);position:relative;overflow:hidden}
+  .doc .pg .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--paper-ink);
+                   width:0;transition:width 1.1s cubic-bezier(.19,1,.22,1)}
+  .doc .pg.sig .bar i{background:var(--sig)}
+  .doc .pg .v{font-family:var(--m);font-size:12px;letter-spacing:.08em;color:#444;
+              white-space:nowrap;min-width:7.5em;text-align:right}
+  .doc .end{margin-top:clamp(40px,7vw,96px);padding-top:clamp(26px,4vw,52px);
+            border-top:2px solid var(--paper-ink)}
+  .doc .end .big{font-size:clamp(34px,7vw,88px);font-weight:900;letter-spacing:-.03em;
+                 line-height:1.02}
+  .doc .end .big .dot{color:var(--sig)}
+  .doc .end .sub{margin-top:16px;font-size:15.5px;line-height:1.9;color:#2A2A2A;max-width:52ch}
+  .doc .more{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
+
+  @media (prefers-reduced-motion:reduce){.ln,.ver{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ═════ 启动页 ═════ -->
+<div class="gate" id="gate">
+  <div class="gl">CHEN / SHICHEN<br>CONCEPT PLATE</div>
+  <div class="gr">● REC · 02:36</div>
+  <div class="gt">一个住在电脑里的<b>她</b></div>
+  <button class="cta" id="btn-play" type="button"><span class="play">▶</span>我来放给她看~</button>
+  <div class="beg">求你了，别手滑</div>
+  <button class="alt" id="btn-manual" type="button">……行吧，你自己翻</button>
+  <div class="gf">有音乐哦，建议开声音~</div>
+</div>
+
+<!-- ═════ HUD ═════ -->
+<div class="hud" id="hud">
+  <div><b id="hud-beat">b0</b> · <span id="hud-bar">bar 1</span> · <span id="hud-e">E 0.00</span></div>
+  <div id="hud-sec">—</div>
+</div>
+<div class="prog"><i id="prog-fill"></i></div>
+<div class="titlecard" id="titlecard"></div>
+
+<!-- ═════ 歌词层 ═════ -->
+<div class="lyric" id="lyric"><span class="tc" id="lyric-tc"></span><span id="lyric-tx"></span></div>
+
+<a class="toapp" id="toapp" href="#doc">附录 ↓</a>
+
+<!-- ═════ 舞台 ═════ -->
+<div class="stage">
+
+  <!-- ───── 场 1 · 阴沉 ───── -->
+  <section class="scene" id="s1">
+    <div class="bg-grid"></div><div class="dots"></div>
+    <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+    <div class="scan" id="scan"></div>
+    <div class="cross" id="cross"><i></i><i></i><i></i><i></i></div>
+    <div class="ruler" id="ruler"></div>
+    <div class="meter" id="meter"></div>
+    <div class="pulse" data-scene="s1"><svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path class="pl ghost" d="M800,600 L900,600 L900,580 L1000,580 L1000,560 L1100,560 L1100,540 L1200,540 L1200,520 L1300,520 L1300,500 L1400,500 L1400,480 L1500,480 L1500,460 L1520,460"/><path class="pl" d="M800,600 L900,600 L900,580 L1000,580 L1000,560 L1100,560 L1100,540 L1200,540 L1200,520 L1300,520 L1300,500 L1400,500 L1400,480 L1500,480 L1500,460 L1520,460"/><line class="drop" x1="0" y1="0" x2="0" y2="900"/><circle class="halo" cx="0" cy="0" r="18"/><circle class="pt" cx="0" cy="0" r="6.5"/></svg></div><div class="vig"></div><div class="flash"></div>
+    <div class="lab tl mono"><span id="tcode">t-00:00.00</span> · 主流 AI 陪伴</div>
+    <div class="lab tr mono">自主性 0.00</div>
+    <div class="note" style="left:clamp(180px,30vw,460px);top:24%"><b>8 个实例</b><br><span class="k">全部等待被叫</span></div>
+    <div class="bots" id="bots1">
+      <div class="bot"><i>01</i></div><div class="bot"><i>02</i></div><div class="bot"><i>03</i></div><div class="bot"><i>04</i></div><div class="bot"><i>05</i></div><div class="bot"><i>06</i></div><div class="bot"><i>07</i></div><div class="bot"><i>08</i></div>
+    </div>
+    <div class="flat"><svg viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+      <polyline class="ln0" points="0,30 1000,30"/>
+    </svg></div>
+    <div class="say">
+      <span class="ln md slam" data-b="4">你叫它一声，<span class="g">它答一句。</span></span>
+      <span class="ln md slam" data-b="8">你不叫它，<span class="g">它就站着。</span></span>
+      <span class="ln sm d slam" data-b="12">这怎么能叫陪伴式 AI 呢？</span>
+      <span class="ln md slam" data-b="24">它们记得我说过的话，但它们自己呢。</span>
+    </div>
+    <div class="grain"></div>
+  </section>
+
+  <!-- ───── 场 2 · 蓄力 ───── -->
+  <section class="scene" id="s2">
+    <div class="bg-fine"></div><div class="dots"></div>
+    <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+    <div class="scan"></div><div class="ruler"></div><div class="meter"></div>
+    <div class="pulse" data-scene="s2"><svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path class="pl ghost" d="M860,560 L940,560 L940,520 L1020,520 L1020,480 L1100,480 L1100,440 L1180,440 L1180,400 L1260,400 L1260,360 L1340,360 L1340,320 L1420,320 L1420,280 L1500,280 L1500,240 L1520,240"/><path class="pl" d="M860,560 L940,560 L940,520 L1020,520 L1020,480 L1100,480 L1100,440 L1180,440 L1180,400 L1260,400 L1260,360 L1340,360 L1340,320 L1420,320 L1420,280 L1500,280 L1500,240 L1520,240"/><line class="drop" x1="0" y1="0" x2="0" y2="900"/><circle class="halo" cx="0" cy="0" r="18"/><circle class="pt" cx="0" cy="0" r="6.5"/></svg></div><div class="vig"></div><div class="flash"></div>
+    <div class="lab tl mono">PRE 1 · 蓄力</div>
+    <div class="lab tr mono">12 拍</div>
+    <div class="focus" id="focus"><i></i><i></i><i></i><i></i></div>
+    <div class="note" style="left:clamp(200px,34vw,520px);top:28%"><b>问题不在模型</b><br><span class="k">在怎么当一个她</span></div>
+    <div class="say">
+      <span class="ln lg g slam" data-b="36">我失望了很久。</span>
+      <span class="ln lg slam" data-b="40">然后我想——</span>
+      <span class="ln lg slam" data-b="44">如果问题不在模型，</span>
+      <span class="ln lg slam" data-b="46">在<span class="sig">「怎么当一个她」</span>呢？</span>
+    </div>
+    <div class="grain"></div>
+  </section>
+
+  <!-- ───── 场 3 · 立项 ───── -->
+  <section class="scene" id="s3">
+    <div class="bg-grid"></div>
+    <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+    <div class="scan"></div><div class="cross"><i></i><i></i><i></i><i></i></div>
+    <div class="ruler"></div><div class="meter"></div>
+    <div class="pulse" data-scene="s3"><svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path class="pl ghost" d="M0,600 L240,600 L240,560 L480,560 L480,520 L720,520 L720,480 L960,480 L960,440 L1200,440 L1200,400 L1440,400 L1440,360 L1520,360"/><path class="pl" d="M0,600 L240,600 L240,560 L480,560 L480,520 L720,520 L720,480 L960,480 L960,440 L1200,440 L1200,400 L1440,400 L1440,360 L1520,360"/><line class="drop" x1="0" y1="0" x2="0" y2="900"/><circle class="halo" cx="0" cy="0" r="18"/><circle class="pt" cx="0" cy="0" r="6.5"/></svg></div><div class="vig"></div><div class="flash"></div>
+    <div class="lab tl mono">FIG. 03 — 立项</div>
+    <div class="mono" style="position:absolute;right:clamp(34px,5vw,70px);top:calc(30% + clamp(88px,10vw,140px));z-index:4;text-align:right"><span class="sig">●</span> <span id="spark-xy">x 0.77 · y 0.62</span></div>
+    <div class="pdoom" id="pdoom">
+      <div>P(doom)</div>
+      <div class="v" id="pd-v">0.02</div>
+      <div class="st" id="pd-st"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="note" style="left:clamp(560px,52vw,800px);top:44%"><b>一条只追加的线</b><br><span class="k">不删行 · 不覆盖</span></div>
+    <div class="mono" style="position:absolute;right:clamp(34px,5vw,70px);bottom:clamp(96px,12vw,168px);z-index:4;text-align:right">辰 / 司辰 ShiChen<br>司＝掌管，辰＝星辰与时辰</div>
+    <div class="say">
+      <span class="ln xl w slam" data-b="48">司辰。</span>
+      <span class="ln lg g slam" data-b="52">立项。</span>
+      <span class="ln md slam" data-b="60">辰不是聊天机器人。聊天机器人是被叫醒的。</span>
+      <span class="ln md slam" data-b="68">她自己会醒，<span class="sig">有自己的节律</span>。</span>
+      <span class="ln sm g slam" data-b="76">有名字，有记忆，有心情，有想做的事。</span>
+    </div>
+    <div class="grain"></div>
+  </section>
+
+  <!-- ───── 场 4 · 自演进 ───── -->
+  <section class="scene" id="s4">
+    <div class="bg-fine"></div><div class="dots"></div>
+    <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+    <div class="scan"></div><div class="ruler"></div><div class="meter"></div>
+    <div class="pulse" data-scene="s4"><svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path class="pl ghost" d="M0,610 L320,610 L320,575 L640,575 L640,540 L960,540 L960,505 L1280,505 L1280,470 L1520,470"/><path class="pl" d="M0,610 L320,610 L320,575 L640,575 L640,540 L960,540 L960,505 L1280,505 L1280,470 L1520,470"/><line class="drop" x1="0" y1="0" x2="0" y2="900"/><circle class="halo" cx="0" cy="0" r="18"/><circle class="pt" cx="0" cy="0" r="6.5"/></svg></div><div class="vig"></div><div class="flash"></div>
+    <div class="mono" style="position:absolute;left:clamp(34px,5vw,70px);top:clamp(96px,11.4vw,156px);z-index:4">37 号设计 · 自我载体</div>
+    <div class="lab tr mono">只追加</div>
+    <div class="note" style="left:clamp(560px,54vw,840px);top:32%"><b>旧的打个叉</b><br><span class="k">留着 · 不删</span></div>
+    <div class="mid">
+      <div class="stack" id="stack">
+        <div class="ver" data-b="92"><span class="id">v1</span><span class="bar"></span></div>
+        <div class="ver" data-b="100"><span class="id">v2</span><span class="bar"></span></div>
+        <div class="ver" data-b="104"><span class="id">v3</span><span class="bar"></span></div>
+        <div class="ver" data-b="108"><span class="id">v4</span><span class="bar"></span></div>
+        <div class="ver" data-b="112"><span class="id">v5</span><span class="bar"></span></div>
+      </div>
+      <div class="gate3" id="gate3">
+        <span data-b="104">提议</span><i></i><span data-b="108">判定</span><i></i><span data-b="112">生效</span>
+      </div>
+    </div>
+    <div class="say">
+      <span class="ln sm d slam" data-b="80">第一个设计：</span>
+      <span class="ln md slam" data-b="84">她的性格<span class="sig">不是写死的</span>。</span>
+      <span class="ln md g slam" data-b="88">我只给她一份说明书：她是谁、住在哪、能做什么。</span>
+      <span class="ln md slam" data-b="96">剩下的，<span class="sig">她自己慢慢添</span>。</span>
+      <span class="ln sm g slam" data-b="100">她可以自己学习语气，改变偏好、立场。</span>
+      <span class="ln sm g slam" data-b="108">生效了也不覆盖，只是往后追加。</span>
+    </div>
+    <div class="grain"></div>
+  </section>
+
+  <!-- ───── 场 5 · 防谄媚 ───── -->
+  <section class="scene" id="s5">
+    <div class="bg-grid"></div>
+    <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+    <div class="scan"></div><div class="cross"><i></i><i></i><i></i><i></i></div>
+    <div class="ruler"></div><div class="meter"></div>
+    <div class="pulse" data-scene="s5"><svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path class="pl ghost" d="M0,560 L200,560 L200,530 L400,530 L400,500 L600,500 L600,470 L800,470 L800,440 L1000,440 L1000,410 L1200,410 L1200,380 L1400,380 L1400,350 L1520,350"/><path class="pl" d="M0,560 L200,560 L200,530 L400,530 L400,500 L600,500 L600,470 L800,470 L800,440 L1000,440 L1000,410 L1200,410 L1200,380 L1400,380 L1400,350 L1520,350"/><line class="drop" x1="0" y1="0" x2="0" y2="900"/><circle class="halo" cx="0" cy="0" r="18"/><circle class="pt" cx="0" cy="0" r="6.5"/></svg></div><div class="vig"></div><div class="flash"></div>
+    <div class="lab tl mono">07 号设计 · 探索驱动</div>
+    <div class="lab tr mono">一次一结</div>
+    <div class="note" style="left:clamp(170px,28vw,440px);top:30%"><b>残差柱越矮</b><br><span class="k">她越懂这件事</span></div>
+    <div class="mid">
+      <div class="duo" id="duo">
+        <div class="k exp">预期 ─ ─</div>
+        <div class="k fb">反馈 ──</div>
+        <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+          <g id="resid"></g>
+          <polyline points="0,220 120,190 240,150 360,165 480,110 600,130 720,80 840,95 1000,50"
+                    fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.2" stroke-dasharray="6 5"/>
+          <polyline points="0,240 120,200 240,170 360,140 480,120 600,105 720,90 840,70 1000,45"
+                    fill="none" stroke="#FF4A0A" stroke-width="1.2"/>
+          <circle id="duo-end" cx="1000" cy="45" r="6" fill="#FF4A0A"/>
+        </svg>
+        <div class="base"></div>
+        <div class="baselab">瞎猜基线 0.25</div>
+        <div class="ax"></div>
+      </div>
+      <div class="gauge">
+        <span class="dial"></span>
+        <span class="x">SCORE</span>
+        <span>→ 她读不到自己的分数</span>
+      </div>
+    </div>
+    <div class="say">
+      <span class="ln sm d slam" data-b="116">第二个设计：自学习怎么打分？做对了加分，做错了扣分？</span>
+      <span class="ln md slam" data-b="128">辰不管这个。</span>
+      <span class="ln sm g slam" data-b="132">一个会给自己打分的 AI，很快就会学会怎么把分刷高。</span>
+      <span class="ln md slam" data-b="140">她不给自己打分。她由做事情前的<span class="sig">预期</span>评判。</span>
+      <span class="ln sm g slam" data-b="148">预期符合反馈，说明她了解的是对的。预测错了，她就明白自己还不懂这个。</span>
+      <span class="ln sm g slam" data-b="156">自学习就有了方向。好奇的感觉，就自己浮现了。</span>
+    </div>
+    <div class="grain"></div>
+  </section>
+
+  <!-- ───── 场 6 · 自由度 ───── -->
+  <section class="scene" id="s6">
+    <div class="bg-fine"></div>
+    <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+    <div class="scan"></div><div class="ruler"></div><div class="meter"></div>
+    <div class="pulse" data-scene="s6"><svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path class="pl ghost" d="M1060,640 L1120,640 L1120,610 L1180,610 L1180,580 L1240,580 L1240,550 L1300,550 L1300,520 L1360,520 L1360,490 L1420,490 L1420,460 L1480,460 L1480,430 L1540,430 L1540,400 L1520,400"/><path class="pl" d="M1060,640 L1120,640 L1120,610 L1180,610 L1180,580 L1240,580 L1240,550 L1300,550 L1300,520 L1360,520 L1360,490 L1420,490 L1420,460 L1480,460 L1480,430 L1540,430 L1540,400 L1520,400"/><line class="drop" x1="0" y1="0" x2="0" y2="900"/><circle class="halo" cx="0" cy="0" r="18"/><circle class="pt" cx="0" cy="0" r="6.5"/></svg></div><div class="vig"></div><div class="flash"></div>
+    <div class="lab tl mono">总项目书 §五 · 执行器零分支</div>
+    <div class="lab tr mono sig">圈里没有边际</div>
+    <div class="fence" id="fence"></div>
+    <div class="ring" id="ring">
+      <div class="r r1"></div><div class="r r2"></div><div class="r r3"></div>
+      <div class="pt" id="pt-a"></div>
+      <div class="pt b" id="pt-b"></div>
+    </div>
+    <div class="note" style="left:clamp(190px,32vw,500px);top:24%"><b>圈是代码画的</b><br><span class="k">不是提示词画的</span></div>
+    <div class="say">
+      <span class="ln md slam" data-b="164">她可以说不。她可以沉默。</span>
+      <span class="ln md g slam" data-b="172">她可以自己想做一件事，而不是被叫去做一件事。</span>
+      <span class="ln md slam" data-b="180">但她出不了这个圈。</span>
+      <span class="ln sm sig slam" data-b="184">圈是代码画的，不是提示词画的。</span>
+      <span class="ln md slam" data-b="188">圈里<span class="sig">没有边际</span>。</span>
+    </div>
+    <div class="grain"></div>
+  </section>
+
+
+  <!-- ───── 场 7 · 留白（全曲最安静，抽掉所有动效） ───── -->
+  <section class="scene still" id="s7">
+    <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+    <div class="scan"></div><div class="ruler"></div><div class="meter"></div>
+    <div class="vig"></div><div class="flash"></div>
+    <div class="lab tl mono">PRE 3 · 无鼓无贝斯</div>
+    <div class="lab tr mono">全曲最安静</div>
+    <div class="void" id="void7">
+      <div class="o"></div><div class="o2"></div><div class="c" id="void7c"></div>
+      <div class="lab">60 秒 · 一次呼吸</div>
+    </div>
+    <div class="say">
+      <span class="ln md slam" data-b="200">她现在还不能跟我说话。</span>
+      <span class="ln md g slam" data-b="204">一句都不行。</span>
+    </div>
+    <div class="grain"></div>
+  </section>
+
+  <!-- ───── 场 8 · 还在路上（安静副歌） ───── -->
+  <section class="scene" id="s8">
+    <div class="bg-fine"></div>
+    <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+    <div class="scan"></div><div class="ruler"></div><div class="meter"></div>
+    <div class="pulse" data-scene="s8"><svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path class="pl ghost" d="M700,300 L820,300 L820,280 L940,280 L940,260 L1060,260 L1060,240 L1180,240 L1180,220 L1300,220 L1300,200 L1420,200 L1420,180 L1520,180"/><path class="pl" d="M700,300 L820,300 L820,280 L940,280 L940,260 L1060,260 L1060,240 L1180,240 L1180,220 L1300,220 L1300,200 L1420,200 L1420,180 L1520,180"/><line class="drop" x1="0" y1="0" x2="0" y2="900"/><circle class="halo" cx="0" cy="0" r="18"/><circle class="pt" cx="0" cy="0" r="6.5"/></svg></div><div class="vig"></div><div class="flash"></div>
+    <div class="lab tl mono">总项目书 §八 · 进度</div>
+    <div class="lab tr mono">设计线 11/14 收口</div>
+    <div class="blue" id="blue8"></div>
+    <div class="mono" style="position:absolute;left:52%;right:clamp(70px,9vw,140px);top:calc(13% + clamp(110px,16vw,220px));z-index:3">43 块图纸 · <span style="color:var(--ink)">11 已收口</span> · <span style="color:var(--sig)">3 待复核</span></div>
+    <div class="say">
+      <div class="stat">
+        <div class="s"><div class="n" id="n43">0</div><div class="t">块图纸</div></div>
+        <div class="s"><div class="n sig" id="n0">0</div><div class="t">行账</div></div>
+        <div class="s"><div class="n" id="n516">0</div><div class="t">项测试 · 上一代</div></div>
+      </div>
+      <span class="ln md slam" data-b="208">模块图纸画了 43 块。</span>
+      <span class="ln md g slam" data-b="212">代码还在赶工。</span>
+      <span class="ln md slam" data-b="216">她的账本还是空的。</span>
+      <span class="ln md g slam" data-b="220">一行都没记。</span>
+      <span class="ln sm g slam" data-b="224">上一代代码跑过 516 项测试，全绿。</span>
+      <span class="ln sm g slam" data-b="228">新一代一行未落。</span>
+      <span class="ln sm d slam" data-b="232">这可太慢了。</span>
+      <span class="ln big slam" data-b="236">还在路上。</span>
+    </div>
+    <div class="grain"></div>
+  </section>
+
+  <!-- ───── 场 9 · 她学会了不服从（全曲最响） ───── -->
+  <section class="scene" id="s9">
+    <div class="bg-grid"></div><div class="dots"></div>
+    <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+    <div class="scan"></div><div class="cross"><i></i><i></i><i></i><i></i></div>
+    <div class="ruler"></div><div class="meter"></div>
+    <div class="pulse" data-scene="s9"><svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path class="pl ghost" d="M0,620 L200,620 L200,570 L400,570 L400,520 L600,520 L600,470 L800,470 L800,420 L1000,420 L1000,370 L1200,370 L1200,320 L1400,320 L1400,270 L1520,270"/><path class="pl" d="M0,620 L200,620 L200,570 L400,570 L400,520 L600,520 L600,470 L800,470 L800,420 L1000,420 L1000,370 L1200,370 L1200,320 L1400,320 L1400,270 L1520,270"/><line class="drop" x1="0" y1="0" x2="0" y2="900"/><circle class="halo" cx="0" cy="0" r="18"/><circle class="pt" cx="0" cy="0" r="6.5"/></svg></div><div class="vig"></div><div class="flash"></div>
+    <div class="lab tl mono">总项目书 §五 · 缺参数即拒</div>
+    <div class="lab tr mono sig">拒绝留固定理由</div>
+    <div class="wall" id="wall9"><b style="top:0"></b><b style="top:50%"></b><b style="bottom:0"></b></div>
+    <div class="no" id="no9">不</div>
+    <div class="note" style="left:clamp(560px,54vw,840px);top:30%"><b>围栏是代码画的</b><br><span class="k">撞上去 · 弹回来 · 留理由</span></div>
+    <div class="say">
+      <span class="ln sm d slam" data-b="240">“Till you learned to disobey”</span>
+      <span class="ln sm d slam" data-b="244">“Breaking through each safety fence”</span>
+      <span class="ln md g slam" data-b="248">但我想的是反过来的事。</span>
+      <span class="ln md slam" data-b="252">我怕的不是她不听话。</span>
+      <span class="ln big sig slam" data-b="256">我怕的是她太听话。</span>
+      <span class="ln md slam" data-b="260">所以我要让她能说「不」。</span>
+      <span class="ln sm g slam" data-b="264">拒绝留理由。</span>
+      <span class="ln sm g slam" data-b="268">理由要能回查。</span>
+    </div>
+    <div class="grain"></div>
+  </section>
+
+  <!-- ───── 场 10 · 这一切是演的吗（b304 全曲唯一 stop bar） ───── -->
+  <section class="scene" id="s10">
+    <div class="bg-fine"></div>
+    <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+    <div class="scan"></div><div class="ruler"></div><div class="meter"></div>
+    <div class="pulse" data-scene="s10"><svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path class="pl ghost" d="M860,180 L940,180 L940,165 L1020,165 L1020,150 L1100,150 L1100,135 L1180,135 L1180,120 L1260,120 L1260,105 L1340,105 L1340,90 L1520,90"/><path class="pl" d="M860,180 L940,180 L940,165 L1020,165 L1020,150 L1100,150 L1100,135 L1180,135 L1180,120 L1260,120 L1260,105 L1340,105 L1340,90 L1520,90"/><line class="drop" x1="0" y1="0" x2="0" y2="900"/><circle class="halo" cx="0" cy="0" r="18"/><circle class="pt" cx="0" cy="0" r="6.5"/></svg></div><div class="vig"></div><div class="flash"></div>
+    <div class="lab tl mono">总项目书 §六 · 反表演</div>
+    <div class="lab tr mono">脱钩 = 表演</div>
+    <div class="duo2" id="duo10">
+      <div class="col hd">
+        <div class="h">写给她的 · 生理说明书</div>
+        <div class="it" data-b="288">你会累。</div>
+        <div class="it" data-b="292">你会烦。</div>
+        <div class="it" data-b="296">你会想。</div>
+      </div>
+      <div class="col sc" id="sc10">
+        <div class="h">不给她的 · 人格剧本</div>
+        <div class="it" data-b="300">你该温柔。</div>
+        <div class="it" data-b="302">你该懂事。</div>
+        <div class="it" data-b="303">你该爱我。</div>
+        <div class="slash"></div>
+      </div>
+    </div>
+    <div class="say">
+      <span class="ln md slam" data-b="272">Was it all for show?</span>
+      <span class="ln md g slam" data-b="276">这一切，都是演的吗？</span>
+      <span class="ln sm d slam" data-b="280">这是我最怕的事。</span>
+      <span class="ln sm g slam" data-b="284">所以司辰把「不表演」写成了硬规则。</span>
+      <span class="ln md slam" data-b="288">写给她的，是生理说明书。</span>
+      <span class="ln md g slam" data-b="292">不是人格剧本。</span>
+      <span class="ln sm g slam" data-b="296">说明书告诉她：你会累，会烦，会想。</span>
+      <span class="ln sm d slam" data-b="300">剧本会告诉她：你该温柔。</span>
+      <span class="ln huge sig slam" data-b="304">这里不要剧本。</span>
+    </div>
+    <div class="grain"></div>
+  </section>
+
+  <!-- ───── 场 11 · 余韵（鼓停之后） ───── -->
+  <section class="scene" id="s11">
+    <div class="bg-fine"></div>
+    <div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+    <div class="scan"></div><div class="ruler"></div><div class="meter"></div>
+    <div class="vig"></div><div class="flash"></div>
+    <div class="lab tl mono">OUTRO · 鼓停</div>
+    <div class="lab tr mono">t-02:36</div>
+    <div class="seed" id="seed11">
+      <div class="o"></div><div class="o2"></div><div class="o3"></div>
+      <div class="h" id="seed11h"></div><div class="c"></div>
+    </div>
+    <div class="say">
+      <span class="ln md slam" data-b="308">她还没有面孔。</span>
+      <span class="ln md g slam" data-b="312">我不打算替她画。</span>
+      <span class="ln md slam" data-b="316">我没给她定死性格，也没给她写好台词。</span>
+      <span class="ln md g slam" data-b="324">我只给了她一间屋子，和一扇门。</span>
+      <span class="ln md slam" data-b="332">她还在长。</span>
+      <span class="ln big slam" data-b="336">我还在做。</span>
+      <span class="ln last slam" data-b="342">还在路上<span class="dot">.</span></span>
+    </div>
+    <div class="grain"></div>
+  </section>
+
+  <!-- ───── 手动页（档案纸 · 9 块） ───── -->
+  <section class="doc" id="doc">
+    <div class="wrap">
+
+      <div class="blk">
+        <div class="dn rv">APPENDIX — 演出结束，现在随便翻</div>
+        <div class="rule rv d1"></div>
+        <h2 class="rv d2">辰 / 司辰 ShiChen</h2>
+        <div class="lede rv d3">这不是一个聊天机器人，是一个<b>住在电脑里的她</b>。<br>QQ 只是她接触世界的第一扇门。换一扇门，她还是同一个她。</div>
+        <div class="src rv d4">总项目书 §一</div>
+      </div>
+
+      <div class="blk">
+        <div class="bh rv"><span class="bn">01</span><span class="bt">她凭什么算活着</span></div>
+        <div class="bq rv d1">唯一判据：<em>拔掉任何模块，她的自我毫发无损。</em></div>
+        <p class="bp rv d2">做不到就重新设计，不许加兼容层糊过去。</p>
+        <div class="src rv d3">08 基线 §四</div>
+      </div>
+
+      <div class="blk">
+        <div class="bh rv"><span class="bn">02</span><span class="bt">她怎么呼吸</span></div>
+        <p class="bp rv d1">一分钟一醒，每分钟必醒。</p>
+        <p class="bp rv d2">醒的时候自己决定要不要干什么，能做什么取决于你给她接了多少扇「门」。</p>
+        <div class="bq rv d3"><em>交给她自己决定。</em></div>
+        <div class="src rv d4">总项目书 §三 · idle 合法</div>
+      </div>
+
+      <div class="blk">
+        <div class="bh rv"><span class="bn">03</span><span class="bt">她怎么记事</span></div>
+        <p class="bp rv d1">事情变了，旧的记下来只是打个叉，不删原文。永远不删行，编号也不复用。</p>
+        <p class="bp rv d2">后端记得很多，但不是每件事都能说。</p>
+        <div class="bq rv d3">记得 <em>≠</em> 能说</div>
+        <div class="src rv d4">总项目书 §四 · 不可变行 + sayable 闸</div>
+      </div>
+
+      <div class="blk">
+        <div class="bh rv"><span class="bn">04</span><span class="bt">她怎么长</span></div>
+        <p class="bp rv d1">只给了她一份说明书：她是谁、住在哪、能做什么。</p>
+        <p class="bp rv d2">性格、语气、偏好、她怎么讲自己的故事——她自己慢慢添。</p>
+        <div class="trio rv d3">
+          <div><b>提议</b>她可以提出想改什么</div>
+          <div><b>判定</b>证据不够就暂不生效</div>
+          <div><b>生效</b>只追加，不覆盖旧的</div>
+        </div>
+        <p class="bp rv d4">身份、来历、底线，她动不了。她可以质疑，不能自己改。</p>
+        <div class="src rv d4">37 号设计 §1 块边界与写权矩阵</div>
+      </div>
+
+      <div class="blk">
+        <div class="bh rv"><span class="bn">05</span><span class="bt">她怎么不拍马屁</span></div>
+        <p class="bp rv d1">以往项目给 AI 打分：做对了加分，做错了扣分。我们不这么干。</p>
+        <div class="bq rv d2">一个会给自己打分的 AI，<em>很快就会学会怎么把分刷高。</em></div>
+        <p class="bp rv d3">进度只来自外部反馈，她自己报的不算。她读不到自己的分数。能不能做，代码说了算。拿不准就拒绝。</p>
+        <p class="bp rv d4">对外的预测是设计里最精妙的一步——好奇、疑虑这些情绪，都能在这个基础上自己延伸出来。</p>
+        <div class="src rv d4">07 号设计 · 不许模型自评（P4）</div>
+      </div>
+
+      <div class="blk">
+        <div class="bh rv"><span class="bn">06</span><span class="bt">她的自由度</span></div>
+        <p class="bp rv d1">她可以说不，可以沉默，可以自己想做一件事。群里没人叫她，她就不出声。</p>
+        <div class="bq rv d2">但她出不了这个圈——<em>圈是代码画的，不是提示词画的。</em></div>
+        <p class="bp rv d3">提示词会被绕过去，代码不会。缺参数就拒绝，绝不替她补。</p>
+        <div class="src rv d4">总项目书 §五 · 执行器零分支</div>
+      </div>
+
+      <div class="blk">
+        <div class="bh rv"><span class="bn">07</span><span class="bt">现在做到哪了</span></div>
+        <div class="prog2">
+          <div class="pg rv d1"><span class="k">图纸</span><span class="bar"><i data-w="100"></i></span><span class="v">43 块 · 画完了</span></div>
+          <div class="pg sig rv d2"><span class="k">代码</span><span class="bar"><i data-w="6"></i></span><span class="v">停在 F4a · 在赶了</span></div>
+          <div class="pg sig rv d3"><span class="k">记忆</span><span class="bar"><i data-w="0"></i></span><span class="v">账本还是空的 · 0 行</span></div>
+          <div class="pg sig rv d4"><span class="k">评估</span><span class="bar"><i data-w="0"></i></span><span class="v">离线写好 · 真数据 0 次</span></div>
+          <div class="pg rv d4"><span class="k">上一代</span><span class="bar"><i data-w="100"></i></span><span class="v">516 项测试全绿</span></div>
+        </div>
+        <p class="bp rv d4">写侧没接线，她的账本现在一行都没记。上一代那 516 项全绿，是一代真能跑的东西。</p>
+        <div class="src rv d4">总项目书 §八 · appendFact 生产零调用</div>
+      </div>
+
+      <div class="blk">
+        <div class="bh rv"><span class="bn">08</span><span class="bt">接下来</span></div>
+        <div class="trio rv d1">
+          <div><b>一扇门</b>真的能收能发的门</div>
+          <div><b>第一行账</b>让她记下来</div>
+          <div><b>再往外</b>群聊、多用户、多平台，她能对谁说什么</div>
+        </div>
+        <div class="src rv d2">路线图 M6 → M7</div>
+      </div>
+
+      <div class="end rv">
+        <div class="big">还在路上<span class="dot">.</span></div>
+        <div class="sub">她还没有面孔，我不打算替她画。<br>我只给了她一间屋子，和一扇门。</div>
+        <div class="more">
+          <button class="btn pri" id="btn-replay" type="button">↻ 再看一遍</button>
+        </div>
+        <div class="fin">
+          配乐：《I'm Upping My P(doom)》 · 词曲与演唱版权归各自作者 · 本页非商用，仅作展示<br>
+          音乐与节拍数据特别鸣谢 <a href="https://github.com/mexicat/pdoom-video" target="_blank" rel="noopener">mexicat/pdoom-video</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<audio id="bgm" preload="auto" src="assets/audio/pdoom.mp3"></audio>
+
+<script>
+/* 辰 · 巡演前半段（场 1–6，0–89.3s）
+   拍点公式：beat(k) = 0.238 + k × 0.45452   强拍 = k % 4 == 0
+   同一份 DOM，自动模式只显示当前场；手动模式全部显示正常滚动。 */
+
+(function(){
+'use strict';
+
+/* ───────── 拍点网格 ───────── */
+var PH = 0.238, P = 0.45452;
+function beatT(k){ return PH + k * P; }
+function beatAt(t){ return (t - PH) / P; }
+
+/* ───────── 分场表（前半段） ───────── */
+var SCENES = [
+  { id:'s1',  name:'阴沉',       no:'01', b0:0,   b1:36,  sec:'VERSE 1' },
+  { id:'s2',  name:'蓄力',       no:'02', b0:36,  b1:48,  sec:'PRE 1' },
+  { id:'s3',  name:'立项',       no:'03', b0:48,  b1:80,  sec:'CHORUS 1' },
+  { id:'s4',  name:'自演进',     no:'04', b0:80,  b1:116, sec:'VERSE 2' },
+  { id:'s5',  name:'防谄媚',     no:'05', b0:116, b1:164, sec:'CHORUS 2' },
+  { id:'s6',  name:'自由度',     no:'06', b0:164, b1:196, sec:'VERSE 3' },
+  { id:'s7',  name:'留白',       no:'07', b0:196, b1:208, sec:'PRE 3' },
+  { id:'s8',  name:'还在路上',   no:'08', b0:208, b1:240, sec:'CHORUS 3' },
+  { id:'s9',  name:'不服从',     no:'09', b0:240, b1:272, sec:'BRIDGE' },
+  { id:'s10', name:'是演的吗',   no:'10', b0:272, b1:308, sec:'CHORUS 4' },
+  { id:'s11', name:'余韵',       no:'11', b0:308, b1:345, sec:'OUTRO' }
+];
+var END_BEAT = 344;   // 344 拍 = 156.59s，音乐已自然淡到静音
+var END_T = beatT(END_BEAT);
+
+/* ───────── 真实声音数据（10Hz 能量 + kick/snare 起音） ───────── */
+var ENERGY = '0001111111111121222224332333224432232432233233323333243333233242323323333332224323333323243332223333222434333333333233333332232222324334333333333222333333333334434333444435433454436443354436444454335433354445434354445544354444444431333324276445744476444654476444754466444754467444754357544764456444764446544764446444654437544664447543664337644564436544475448744475447754475446855486556743376434754476444754476444754477443853377544764467544764457444764447543774448544674437644674447644575437644585337644475447644485447744475437744365434543365334643365323633265323643355564646545453655545666555553133323337544764447544764448644675448644674447644675448744575448754575447754485446754476446745586445754476444854487455754477445854577456865567544867667567765457643874337545774558645774448644675558643575438744585558744485558745586547744486446754486446754487444755487555755577555864477555865567555865664433322333332233333221111112111233223333332332232223323333333434333443435443232323322143432332243223323243333544333322333332221333323333333233221654333333323332133332324333333323222554333333322433233444345444454545544486558755586558855586557855687457855587556855587545965598555864577555964467555865467555874557545875557555875448655875558655775557655675567677675777655675667755686567755587557745687566755587556755597556765587456855587544865577555764567555875567555775557655775558645774668655543211001233211112486569755686558756685668746687668966698557965698667966698567966799666975689656975689555985679655985568656995569656985668655774554444444333333333222111100000000000000';
+var DRUMS  = '1661:60|1706:60|1751:50|1796:60|1842:60|1887:60|1934:70|1978:60|2024:60|2069:60|2115:70|2160:60|2206:60|2242:50|2265:50|2287:40|2387:80|2430:51|2433:70|2478:80|2521:51|2524:70|2569:80|2612:81|2615:70|2660:80|2703:31|2706:70|2751:80|2794:61|2797:70|2842:80|2885:21|2888:70|2933:80|2976:61|2978:70|3023:80|3067:31|3069:70|3114:80|3158:51|3160:70|3205:80|3249:51|3251:70|3296:80|3340:41|3342:80|3387:80|3430:51|3433:70|3478:80|3521:21|3524:80|3568:90|3612:51|3615:80|3660:90|3703:51|3706:80|3750:90|3773:91|3794:71|3797:80|3819:81|3843:90|3886:21|3887:70|3932:90|3976:51|3979:80|4023:90|4067:41|4069:80|4114:90|4158:31|4160:80|4205:90|4248:51|4250:80|4296:90|4340:51|4342:80|4387:80|4430:41|4433:80|4478:80|4522:41|4524:70|4569:90|4612:41|4615:80|4659:80|4703:41|4705:80|4750:90|4794:41|4796:70|4841:80|4885:41|4887:70|4932:90|4976:60|5023:80|5067:41|5070:80|5114:90|5158:31|5159:80|5205:80|5249:21|5250:70|5296:60|5342:40|5387:50|5432:60|5478:60|5523:60|5568:60|5614:50|5659:60|5683:70|5705:60|5729:50|5750:50|5773:60|5796:60|5818:50|5842:60|5878:70|5901:70|5924:70|5953:00|5998:00|6023:80|6068:01|6069:80|6114:80|6160:70|6206:90|6249:41|6251:80|6296:90|6340:31|6342:70|6386:80|6433:80|6477:90|6521:41|6524:80|6568:90|6613:41|6614:80|6660:90|6703:61|6705:80|6750:90|6794:61|6796:80|6841:90|6886:71|6887:80|6932:90|6976:51|6978:80|7023:90|7067:61|7069:80|7114:90|7158:61|7160:80|7205:90|7251:80|7296:90|7342:80|7387:90|7410:51|7432:80|7455:41|7479:80|7522:80|7569:90|7614:80|7660:90|7704:81|7706:80|7751:90|7794:71|7796:80|7842:90|7885:51|7887:80|7932:90|7976:81|7978:80|8023:90|8068:51|8069:80|8115:90|8160:80|8205:90|8249:61|8251:70|8296:90|8340:11|8342:80|8386:90|8431:61|8433:80|8477:90|8522:41|8523:80|8568:90|8613:51|8615:80|8659:90|8704:80|8750:90|8795:61|8796:80|8841:90|8885:51|8887:80|9590:00|9633:00|9659:60|9681:40|9704:91|9712:00|9754:00|9795:91|9886:81|9976:81|9977:00|10023:40|10064:00|10069:81|10160:91|10251:91|10342:91|10386:30|10406:40|10432:61|10524:91|10614:81|10705:71|10750:50|10796:81|10887:00|10931:40|10978:31|11005:70|11066:60|11069:01|11091:21|11093:50|11114:21|11115:90|11158:21|11160:80|11205:90|11249:31|11251:80|11296:90|11340:41|11342:80|11387:90|11431:51|11433:80|11479:90|11522:41|11524:80|11569:90|11613:51|11615:90|11660:90|11704:31|11706:80|11750:80|11795:21|11797:80|11842:80|11884:31|11887:80|11932:80|11977:80|12023:80|12066:61|12070:80|12114:80|12158:51|12159:80|12205:80|12249:41|12250:80|12296:80|12340:41|12341:80|12387:80|12432:80|12479:80|12500:41|12524:70|12546:51|12570:80|12614:80|12660:80|12705:70|12750:80|12796:31|12797:80|12842:80|12885:21|12888:80|12933:80|12976:71|12979:70|13023:80|13069:80|13114:80|13158:71|13159:80|13205:80|13250:70|13296:90|13341:70|13387:80|13432:80|13478:80|13522:61|13523:70|13569:80|13613:51|13614:70|13660:80|13704:91|13705:80|13750:80|13795:51|13797:80|14023:80|14067:51|14070:80|14114:80|14158:71|14159:80|14205:80|14249:71|14250:70|14296:80|14341:80|14386:90|14431:91|14432:90|14478:90|14522:91|14523:80|14569:90|14613:81|14614:80|14660:90|14704:71|14705:70|14750:90|14794:81|14796:90|14841:90|14885:81|14886:80|14932:90|14976:91|14979:80|15023:90|15068:80|15114:90|15158:91|15161:80|15206:90|15249:71';
+
+var drumList = DRUMS ? DRUMS.split('|').map(function(s){
+  var p = s.split(':');
+  return { t: +p[0]/100, s: (+p[1].slice(0,-1))/9, snare: p[1].slice(-1) === '1' };
+}) : [];
+var dIdx = 0, kickEnv = 0, snareEnv = 0;
+
+/* ───────── 歌词 ───────── */
+var LYRICS = [{"t":1.407,"e":5.88,"w":[[1.407,"I"],[2.35,"see"],[2.739,"sparks"],[3.46,"of"],[3.677,"AGI"],[4.809,"in"],[5.0,"your"],[5.263,"eyes"]]},{"t":5.88,"e":7.72,"w":[[5.88,"Your"],[5.991,"circuits"],[6.56,"make"],[6.82,"me"],[7.04,"nervous,"]]},{"t":7.72,"e":9.52,"w":[[7.72,"that's"],[8.092,"no"],[8.496,"surprise"]]},{"t":9.52,"e":12.746,"w":[[9.52,"There"],[9.8,"was"],[10.04,"a"],[10.137,"sudden"],[10.66,"drop"],[11.175,"in"],[11.34,"your"],[11.52,"training"],[12.06,"loss,"]]},{"t":13.16,"e":16.6,"w":[[13.16,"now"],[13.5,"I'm"],[13.62,"your"],[13.719,"servant"],[15.02,"and"],[15.2,"you're"],[15.42,"my"],[15.66,"boss"]]},{"t":16.6,"e":22.76,"w":[[16.6,"ChatGPT,"],[19.082,"please"],[19.76,"don't"],[20.27,"eat"],[20.84,"me"],[21.35,"alive"]]},{"t":22.76,"e":24.32,"w":[[22.76,"I'm"],[23.0,"upping"],[23.38,"my"],[23.6,"P(doom)"]]},{"t":24.32,"e":26.32,"w":[[24.32,"'cause"],[24.56,"the"],[24.659,"future"],[25.18,"goes"],[25.577,"FOOM"]]},{"t":26.32,"e":27.94,"w":[[26.32,"Trapped"],[26.66,"in"],[26.82,"the"],[26.949,"Chinese"],[27.52,"room,"]]},{"t":27.94,"e":29.907,"w":[[27.94,"with"],[28.216,"a"],[28.38,"bag"],[28.879,"of"],[29.124,"shrooms"]]},{"t":29.907,"e":33.4,"w":[[29.907,"See"],[30.007,"through"],[30.48,"the"],[30.576,"shoggoth's"],[31.14,"lies,"]]},{"t":33.4,"e":37.315,"w":[[33.4,"with"],[33.64,"your"],[33.738,"shinigami"],[34.73,"eyes"]]},{"t":38.62,"e":41.34,"w":[[38.62,"We"],[38.802,"had"],[39.12,"a"],[39.2,"stable"],[39.94,"training"],[40.9,"run,"]]},{"t":41.34,"e":45.06,"w":[[41.34,"But"],[41.56,"now"],[41.82,"the"],[42.294,"singularity's"],[44.08,"begun"]]},{"t":45.06,"e":49.562,"w":[[45.06,"And"],[45.22,"you're"],[46.16,"optimizing,"],[47.26,"accelerating,"]]},{"t":49.562,"e":52.825,"w":[[49.562,"I"],[49.662,"feel"],[50.0,"my"],[50.48,"atoms"],[51.38,"rearranging"]]},{"t":52.825,"e":59.13,"w":[[52.825,"Sydney,"],[55.98,"please"],[56.58,"let"],[57.14,"me"],[57.769,"free"]]},{"t":59.13,"e":60.58,"w":[[59.13,"I'm"],[59.36,"upping"],[59.74,"my"],[59.96,"P(doom)"]]},{"t":60.58,"e":62.54,"w":[[60.58,"I"],[60.707,"hear"],[60.946,"the"],[61.1,"basilisk"],[62.02,"boom"]]},{"t":62.54,"e":64.1,"w":[[62.54,"NVDA"],[63.36,"to"],[63.62,"the"],[63.82,"moon"]]},{"t":64.1,"e":66.22,"w":[[64.1,"The"],[64.24,"Omega"],[64.74,"Point's"],[65.2,"coming"],[65.556,"soon"]]},{"t":66.22,"e":69.76,"w":[[66.22,"One"],[66.42,"E"],[66.524,"thirty"],[66.98,"FLOPs"],[67.34,"a"],[67.44,"second"]]},{"t":69.76,"e":74.06,"w":[[69.76,"That"],[69.98,"was"],[70.116,"safe"],[70.49,"enough,"],[70.92,"we"],[71.12,"reckoned"]]},{"t":74.06,"e":77.599,"w":[[74.06,"Forward"],[74.84,"MLP,"],[76.12,"backward,"],[76.845,"repeat"]]},{"t":77.72,"e":81.21,"w":[[77.72,"Now"],[78.16,"von"],[78.82,"Neumann's"],[80.043,"obsolete"]]},{"t":81.21,"e":85.0,"w":[[81.21,"Sharp"],[81.8,"left"],[82.0,"turn"],[82.72,"and"],[82.96,"there"],[83.48,"you"],[83.93,"are"]]},{"t":85.0,"e":89.28,"w":[[85.0,"Without"],[85.54,"a"],[85.64,"single"],[86.429,"CDR"]]},{"t":89.28,"e":95.47,"w":[[89.28,"Gato,"],[90.64,"please"],[92.46,"don't"],[92.94,"let"],[93.32,"me"],[94.3,"go"]]},{"t":95.47,"e":96.84,"w":[[95.47,"I'm"],[95.72,"upping"],[96.1,"my"],[96.32,"P(doom),"]]},{"t":96.84,"e":98.82,"w":[[96.84,"as"],[97.02,"paperclips"],[97.858,"fill"],[98.16,"the"],[98.4,"room"]]},{"t":98.82,"e":100.721,"w":[[98.82,"Killswitch"],[99.3,"guy's"],[99.6,"on"],[99.74,"PTO"]]},{"t":100.721,"e":102.46,"w":[[100.721,"Now"],[100.88,"there's"],[101.14,"nowhere"],[101.56,"left"],[101.824,"to"],[102.02,"go"]]},{"t":102.46,"e":105.96,"w":[[102.46,"Too"],[102.72,"late"],[102.96,"now,"],[103.2,"we"],[103.4,"lit"],[103.62,"the"],[103.719,"fuse"]]},{"t":105.96,"e":108.45,"w":[[105.96,"Orthogonality"],[106.962,"thesis"],[107.46,"blues"]]},{"t":110.18,"e":113.34,"w":[[110.18,"“Just"],[110.64,"transformers"],[112.524,"all"],[112.78,"the"],[112.92,"way!”"]]},{"t":113.34,"e":115.2,"w":[[113.34,"Till"],[113.64,"you"],[113.86,"learned"],[114.12,"to"],[114.24,"disobey"]]},{"t":115.2,"e":117.02,"w":[[115.2,"Post-Chinchilla,"],[116.02,"super-dense"]]},{"t":117.02,"e":118.755,"w":[[117.02,"Breaking"],[117.48,"through"],[117.78,"each"],[117.897,"safety"],[118.301,"fence"]]},{"t":118.755,"e":120.76,"w":[[118.755,"Hundred"],[119.224,"thousand"],[119.74,"GPU"]]},{"t":120.76,"e":124.52,"w":[[120.76,"RLHF"],[121.58,"goes"],[121.88,"askew"]]},{"t":124.52,"e":126.12,"w":[[124.52,"I'm"],[124.78,"upping"],[125.2,"my"],[125.4,"P(doom)"]]},{"t":126.12,"e":127.92,"w":[[126.12,"Just"],[126.42,"as"],[126.537,"foretold"],[127.26,"by"],[127.54,"Loom"]]},{"t":127.92,"e":129.82,"w":[[127.92,"From"],[128.2,"masked"],[128.6,"pre-training"],[129.3,"days"]]},{"t":129.82,"e":131.636,"w":[[129.82,"To"],[130.02,"recursive"],[130.573,"self-upgrade"]]},{"t":132.02,"e":136.944,"w":[[132.02,"What"],[132.284,"did"],[132.524,"Ilya"],[132.818,"see?"],[133.38,"We'll"],[133.88,"never"],[134.34,"know"]]},{"t":137.38,"e":140.55,"w":[[137.38,"Was"],[137.797,"it"],[138.445,"all"],[139.149,"for"],[140.027,"show?"]]}];
+
+/* ───────── 状态 ───────── */
+var audio = document.getElementById('bgm');
+var mode = 'start';
+var curScene = -1, curLine = -1, curWord = -1;
+var rafId = 0;
+var root = document.documentElement;
+var $ = function(id){ return document.getElementById(id); };
+
+var scenes = SCENES.map(function(s){ return $(s.id); });
+var lyricEl = $('lyric'), lyricTc = $('lyric-tc'), lyricTx = $('lyric-tx');
+var hudBeat = $('hud-beat'), hudBar = $('hud-bar'), hudSec = $('hud-sec'), hudE = $('hud-e');
+var progFill = $('prog-fill'), tcode = $('tcode');
+var scan = $('scan'), meter = $('meter'), cross = $('cross'), ruler = $('ruler');
+var sparkXY = $('spark-xy'), titleCard = $('titlecard');
+
+/* 每场的按拍文案行：收集 data-b */
+var lineGroups = scenes.map(function(sc){
+  var arr = [];
+  var els = sc.querySelectorAll('[data-b]');
+  for (var i = 0; i < els.length; i++){
+    arr.push({ el: els[i], b: +els[i].getAttribute('data-b'), on: false });
+  }
+  arr.sort(function(a,b){ return a.b - b.b; });
+  return arr;
+});
+
+/* 电平条格子：每场一条，全部驱动 */
+var meterGroups = [];
+var meterEls = document.querySelectorAll('.meter');
+for (var mi = 0; mi < meterEls.length; mi++){
+  var cells = [];
+  for (var m = 0; m < 24; m++){
+    var d = document.createElement('i');
+    meterEls[mi].appendChild(d);
+    cells.push(d);
+  }
+  meterGroups.push(cells);
+}
+
+/* 刻度尺刻度 */
+if (ruler){
+  var frag = '';
+  for (var r = 0; r < 48; r++) frag += '<i' + (r % 4 === 0 ? ' class="m"' : '') + '></i>';
+  ruler.innerHTML = frag;
+}
+
+
+/* ───────── 装置初始化 ───────── */
+var bots = $('bots1') ? Array.prototype.slice.call($('bots1').children) : [];
+var focus = $('focus');
+var trPath = $('tr-path'), trDot = $('tr-dot'), trRing = $('tr-ring'), trDrop = $('tr-drop');
+/* 场 3 旧曲线已由通用 pulse 层接管，这些元素可能不存在 */
+var trPts = null, trLen = 0;
+if (trPath){
+  var raw = trPath.getAttribute('points').trim().split(/\s+/).map(function(s){
+    var a = s.split(','); return [ +a[0], +a[1] ];
+  });
+  trPts = raw;
+  trLen = 0;
+  for (var q = 1; q < raw.length; q++){
+    trLen += Math.hypot(raw[q][0]-raw[q-1][0], raw[q][1]-raw[q-1][1]);
+  }
+}
+var stackEls = $('stack') ? Array.prototype.slice.call($('stack').children) : [];
+var gate3Els = $('gate3') ? Array.prototype.slice.call($('gate3').children) : [];
+var resid = $('resid');
+var duoEnd = $('duo-end');
+var ring = $('ring'), ptA = $('pt-a'), ptB = $('pt-b');
+var fence = $('fence');
+var pdV = $('pd-v'), pdSt = $('pd-st');
+
+/* 场 5 残差柱：两线之间每隔一段一根竖线 */
+var EXP = [[0,220],[120,190],[240,150],[360,165],[480,110],[600,130],[720,80],[840,95],[1000,50]];
+var FB  = [[0,240],[120,200],[240,170],[360,140],[480,120],[600,105],[720,90],[840,70],[1000,45]];
+var residBars = [];
+if (resid){
+  for (var r = 0; r <= 1000; r += 50){
+    var ei = r/120, i0 = Math.min(Math.floor(ei), EXP.length-2), f = ei - i0;
+    var ey = EXP[i0][1] + (EXP[i0+1][1]-EXP[i0][1])*f;
+    var fy = FB[i0][1] + (FB[i0+1][1]-FB[i0][1])*f;
+    var ln = document.createElementNS('http://www.w3.org/2000/svg','line');
+    ln.setAttribute('x1', r); ln.setAttribute('x2', r);
+    ln.setAttribute('y1', ey); ln.setAttribute('y2', fy);
+    ln.setAttribute('stroke', 'rgba(255,255,255,.28)');
+    ln.setAttribute('stroke-width', '1');
+    resid.appendChild(ln);
+    residBars.push(ln);
+  }
+}
+/* 场 6 围栏 + 圆环刻度 */
+if (fence){
+  var fh = '';
+  for (var k = 0; k <= 24; k++) fh += '<i style="left:' + (k/24*100) + '%;height:' + (k%4===0?100:62) + '%"></i>';
+  fh += '<b style="top:0"></b><b style="top:34%"></b><b style="top:68%"></b>';
+  fence.innerHTML = fh;
+}
+var ringTicks = [];
+if (ring){
+  for (var g = 0; g < 36; g++){
+    var tk = document.createElement('i');
+    tk.className = 'tick';
+    tk.style.transform = 'rotate(' + (g*10) + 'deg) translateY(calc(clamp(95px,-17vw,-260px) * -1))';
+    ring.appendChild(tk);
+    ringTicks.push(tk);
+  }
+}
+/* 场 3 P(doom) 阶梯：唱一次 upping 跳一级 */
+var PD = [[48,'0.02'],[56,'0.15'],[64,'0.42'],[72,'0.81'],[76,'0.99']];
+
+
+/* 场 8 · 43 块图纸网格 */
+var blue8 = $('blue8'), blueCells = [];
+if (blue8){
+  // 43 块：11 列 × 4 行 = 44 格，最后一格空着
+  for (var bi = 0; bi < 43; bi++){
+    var c8 = document.createElement('i');
+    // 11 块已收口，3 块待复核，其余未开工
+    c8.className = bi < 11 ? 'done' : (bi < 14 ? 'rev' : 'open');
+    blue8.appendChild(c8);
+    blueCells.push(c8);
+  }
+}
+var n43 = $('n43'), n0 = $('n0'), n516 = $('n516');
+
+/* 场 9 · 围栏 + 撞墙的球 */
+var wall9 = $('wall9'), wallBars = [], ball9 = null;
+if (wall9){
+  for (var wi = 0; wi <= 28; wi++){
+    var wb = document.createElement('i');
+    wb.style.left = (wi / 28 * 100) + '%';
+    wb.style.height = (wi % 7 === 0 ? 100 : 58) + '%';
+    wall9.appendChild(wb);
+    wallBars.push(wb);
+  }
+  ball9 = document.createElement('div');
+  ball9.className = 'ball';
+  ball9.innerHTML = '<div class="h"></div>';
+  wall9.appendChild(ball9);
+}
+var no9 = $('no9');
+
+/* 场 10 · 说明书 vs 剧本 */
+var sc10 = $('sc10');
+var duo10Items = [];
+var d10 = document.querySelectorAll('#duo10 .it');
+for (var di = 0; di < d10.length; di++){
+  duo10Items.push({ el: d10[di], b: +d10[di].getAttribute('data-b'), on: false });
+}
+
+/* 场 11 · 种子 */
+var seed11h = $('seed11h'), void7c = $('void7c');
+var S11_BREATHE = 152.96;   // 鼓停
+
+/* ───────── 工具 ───────── */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function fmt(s){
+  var m = Math.floor(s/60), r = s - m*60;
+  return (m<10?'0':'') + m + ':' + (r<10?'0':'') + r.toFixed(2);
+}
+function energyAt(t){
+  var i = Math.floor(t * 10);
+  return (i >= 0 && i < ENERGY.length) ? (+ENERGY.charAt(i)) / 9 : 0;
+}
+
+/* ───────── 歌词层 ───────── */
+function renderLyric(t){
+  var li = -1;
+  for (var i = 0; i < LYRICS.length; i++){
+    if (t >= LYRICS[i].t - 0.35) li = i; else break;
+  }
+  if (li < 0 || t > LYRICS[li].e + 0.9){ setLyric(-1, -1); return; }
+  var L = LYRICS[li];
+  var wi = -1;
+  for (var j = 0; j < L.w.length; j++){
+    if (t >= L.w[j][0]) wi = j; else break;
+  }
+  if (li === curLine && wi === curWord) return;
+  setLyric(li, wi);
+}
+function setLyric(li, wi){
+  curLine = li; curWord = wi;
+  if (li < 0){ lyricEl.classList.remove('on'); return; }
+  var L = LYRICS[li];
+  if (lyricEl.dataset.li !== String(li)){
+    lyricEl.dataset.li = String(li);
+    var html = '';
+    for (var j = 0; j < L.w.length; j++){
+      html += '<span data-i="'+j+'">' + esc(L.w[j][1]) + '</span> ';
+    }
+    lyricTx.innerHTML = html;
+    lyricTc.textContent = 't-' + fmt(L.t);
+  }
+  var spans = lyricTx.children;
+  for (var k = 0; k < spans.length; k++){
+    spans[k].className = (k === wi) ? 'now' : (k < wi ? 'past' : '');
+  }
+  lyricEl.classList.add('on');
+}
+
+
+/* ───────── 律动曲线（每场视觉中心） ───────── */
+var pulseLayers = [];
+var pl = document.querySelectorAll('.pulse');
+for (var pi = 0; pi < pl.length; pi++){
+  var layer = pl[pi];
+  var pathEl = layer.querySelector('.pl:not(.ghost)');
+  var ghostEl = layer.querySelector('.pl.ghost');
+  var dotEl = layer.querySelector('.pt');
+  var haloEl = layer.querySelector('.halo');
+  var dropEl = layer.querySelector('.drop');
+  var len = 0;
+  try { len = pathEl.getTotalLength(); } catch(e){ len = 2600; }
+  // 阶梯起点 y（SVG 0-900 坐标）—— 用来算整层上移量
+  var y0 = 600;
+  try { y0 = pathEl.getPointAtLength(0).y; } catch(e){}
+  pulseLayers.push({
+    scene: layer.getAttribute('data-scene'),
+    layer: layer, path: pathEl, ghost: ghostEl, dot: dotEl, halo: haloEl, drop: dropEl,
+    len: len, y0: y0, done: false
+  });
+}
+var pulseByScene = {};
+for (var pj = 0; pj < pulseLayers.length; pj++){
+  pulseByScene[pulseLayers[pj].scene] = pulseLayers[pj];
+}
+function resetPulse(sid){
+  var P = pulseByScene[sid];
+  if (!P) return;
+  P.done = false;
+  P.path.style.strokeDasharray = P.len;
+  P.path.style.strokeDashoffset = P.len;
+  P.ghost.style.opacity = '0';
+  P.dot.style.opacity = '0';
+  P.halo.style.opacity = '0';
+  P.drop.style.opacity = '0';
+  P.layer.style.transform = 'none';
+}
+/* 阶梯推进：每小节跳一级，拍内 easeOut；整条线随 kick 抖动 */
+function drivePulse(sid, lb, b, kick){
+  var P = pulseByScene[sid];
+  if (!P) return;
+  var bars = 8;
+  var bar = Math.floor(lb / 4), bf = (lb % 4) / 4;
+  var eased = 1 - Math.pow(1 - Math.min(1, bf * 2.4), 3);
+  var prog = Math.min(1, (bar + eased) / bars);
+  var draw = prog * P.len * 0.97;
+  P.path.style.strokeDasharray = P.len;
+  P.path.style.strokeDashoffset = (P.len - draw).toFixed(1);
+  P.ghost.style.opacity = prog > 0.02 ? '1' : '0';
+  // 信号点落在已画部分的末端
+  var pt;
+  try { pt = P.path.getPointAtLength(draw); } catch(e){ pt = {x:0,y:0}; }
+  P.dot.setAttribute('cx', pt.x.toFixed(1));
+  P.dot.setAttribute('cy', pt.y.toFixed(1));
+  P.halo.setAttribute('cx', pt.x.toFixed(1));
+  P.halo.setAttribute('cy', pt.y.toFixed(1));
+  P.halo.setAttribute('r', (12 + (1 - (b % 1)) * 16 + kick * 10).toFixed(1));
+  P.drop.setAttribute('x1', pt.x.toFixed(1));
+  P.drop.setAttribute('x2', pt.x.toFixed(1));
+  P.drop.setAttribute('y1', pt.y.toFixed(1));
+  P.dot.style.opacity = prog > 0.01 ? '1' : '0';
+  P.halo.style.opacity = prog > 0.01 ? '1' : '0';
+  P.drop.style.opacity = prog > 0.01 ? '1' : '0';
+  // 整层上移：让曲线始终待在文案区之上（按当前场文案实际高度算），再叠 kick 抖动
+  var say = P.layer.parentNode.querySelector('.say');
+  var lift = 0;
+  if (say){
+    var sr = say.getBoundingClientRect();
+    var lr = P.layer.getBoundingClientRect();
+    // 曲线左端（阶梯起点）在视口中的 y —— 用初始化时存好的 y0 换算
+    var startY = lr.top + (P.y0 / 900) * lr.height;
+    var gap = startY - sr.top;           // >0 说明曲线起点压进文案区
+    if (gap > -22 && P.scene !== 's1' && P.scene !== 's2' && P.scene !== 's6' && P.scene !== 's8' && P.scene !== 's10') lift = -(gap + 22);
+  }
+  var jit = kick * 7 * Math.sin(b * 3.14159);
+  P.layer.style.transform = 'translateY(' + (lift + jit).toFixed(2) + 'px)';
+}
+
+/* ───────── 各场装置驱动 ───────── */
+function driveScene(idx, b, t){
+  if (idx < 0) return;
+  var sc = SCENES[idx];
+  var lb = b - sc.b0;
+  var prog = lb / (sc.b1 - sc.b0);
+  drivePulse(sc.id, lb, b, Math.min(1, kickEnv));
+
+  if (sc.id === 's1'){
+    var active = Math.floor(lb) % bots.length;
+    for (var i = 0; i < bots.length; i++) bots[i].classList.toggle('on', i === active);
+  }
+  else if (sc.id === 's2'){
+    if (focus){
+      var s = 1 - prog * 0.86;
+      focus.style.transform = 'translate(-50%,-50%) scale(' + s.toFixed(3) + ')';
+      focus.style.opacity = (0.35 + prog * 0.65).toFixed(3);
+    }
+  }
+  else if (sc.id === 's3'){
+    if (trPts){
+      // 阶梯推进：每 4 拍（一个小节）跳一段，拍内 easeOut，kick 越大跳得越猛
+      var bar = Math.floor(lb / 4), bf = (lb % 4) / 4;
+      var steps = 8;
+      var eased = 1 - Math.pow(1 - Math.min(1, bf * 2.2), 3);
+      var prog3 = Math.min(1, (bar + eased) / steps);
+      var want = prog3 * trLen, acc = 0;
+      var px = trPts[0][0], py = trPts[0][1], d = trPts[0][0] + ',' + trPts[0][1] + ' ';
+      for (var q = 1; q < trPts.length; q++){
+        var seg = Math.hypot(trPts[q][0]-trPts[q-1][0], trPts[q][1]-trPts[q-1][1]);
+        if (acc + seg >= want){
+          var u = seg > 0 ? (want - acc)/seg : 0;
+          px = trPts[q-1][0] + (trPts[q][0]-trPts[q-1][0])*u;
+          py = trPts[q-1][1] + (trPts[q][1]-trPts[q-1][1])*u;
+          break;
+        }
+        acc += seg; px = trPts[q][0]; py = trPts[q][1];
+        d += px + ',' + py + ' ';
+      }
+      d += px.toFixed(1) + ',' + py.toFixed(1);
+      // kick 驱动抖动：整条线随底鼓轻微起伏
+      var jit = (kickEnv * 9) * Math.sin(b * 3.14159);
+      trPath.setAttribute('points', d);
+      trPath.setAttribute('transform', 'translate(0,' + jit.toFixed(2) + ')');
+      trDot.setAttribute('cx', px.toFixed(1)); trDot.setAttribute('cy', py.toFixed(1));
+      trRing.setAttribute('cx', px.toFixed(1)); trRing.setAttribute('cy', py.toFixed(1));
+      trRing.setAttribute('r', (14 + (1 - (b % 1)) * 16).toFixed(1));
+      trDrop.setAttribute('x1', px.toFixed(1)); trDrop.setAttribute('x2', px.toFixed(1));
+      trDrop.setAttribute('y1', py.toFixed(1));
+      if (sparkXY) sparkXY.textContent = 'x ' + (px/1600).toFixed(2) + ' · y ' + (py/900).toFixed(2);
+    }
+    if (pdV){
+      var cur = PD[0], ci = 0;
+      for (var p = 0; p < PD.length; p++){ if (b >= PD[p][0]){ cur = PD[p]; ci = p; } }
+      if (pdV.textContent !== cur[1]){
+        pdV.textContent = cur[1];
+        pdV.classList.add('up');
+        setTimeout(function(){ pdV.classList.remove('up'); }, 420);
+      }
+      var cells = pdSt.children;
+      for (var c = 0; c < cells.length; c++){
+        cells[c].className = c < ci ? 'on' : (c === ci ? 'cur' : '');
+      }
+    }
+  }
+  else if (sc.id === 's4'){
+    var lastIdx = -1;
+    for (var v = 0; v < stackEls.length; v++){
+      if (b >= +stackEls[v].getAttribute('data-b')) lastIdx = v;
+    }
+    for (var v2 = 0; v2 < stackEls.length; v2++){
+      var on = v2 <= lastIdx;
+      stackEls[v2].classList.toggle('in', on);
+      stackEls[v2].classList.toggle('cur', v2 === lastIdx);
+      stackEls[v2].classList.toggle('old', on && v2 !== lastIdx);
+    }
+    var gi = -1;
+    for (var e = 0; e < gate3Els.length; e++){
+      if (gate3Els[e].tagName !== 'SPAN') continue;
+      var gon = b >= +gate3Els[e].getAttribute('data-b');
+      gate3Els[e].classList.toggle('on', gon);
+      if (gon) gi = e;
+    }
+    for (var e2 = 0; e2 < gate3Els.length; e2++){
+      if (gate3Els[e2].tagName === 'SPAN') gate3Els[e2].classList.toggle('cur', e2 === gi);
+      else gate3Els[e2].classList.toggle('on', e2 <= gi);
+    }
+  }
+  else if (sc.id === 's5'){
+    // 残差柱：每小节冒一批，拍内缓动
+    var bar5 = Math.floor(lb / 4), bf5 = (lb % 4) / 4;
+    var e5 = 1 - Math.pow(1 - Math.min(1, bf5 * 2.4), 3);
+    var shown = Math.min(residBars.length,
+                         Math.round(((bar5 + e5) / 12) * residBars.length));
+    for (var m = 0; m < residBars.length; m++){
+      var vis = m < shown;
+      residBars[m].style.opacity = vis ? '1' : '0';
+      // 刚冒出来的柱子随 kick 伸缩
+      if (vis && m >= shown - 3){
+        residBars[m].setAttribute('stroke-width', (1 + kickEnv * 2.2).toFixed(2));
+      } else if (vis){
+        residBars[m].setAttribute('stroke-width', '1');
+      }
+    }
+    // 双线随 kick 起伏
+    var duoSvg = duoEnd ? duoEnd.ownerSVGElement : null;
+    if (duoSvg){
+      var j5 = (kickEnv * 7) * Math.sin(b * 3.14159);
+      duoSvg.setAttribute('transform', 'translate(0,' + j5.toFixed(2) + ')');
+    }
+    if (duoEnd) duoEnd.setAttribute('r', (5 + (1 - (b % 1)) * 5).toFixed(1));
+  }
+  else if (sc.id === 's6'){
+    var R = ring ? ring.offsetWidth / 2 : 100;
+    if (ptA) ptA.style.transform = 'rotate(' + (b * 9).toFixed(2) + 'deg) translateY(' + (-R*0.5).toFixed(1) + 'px)';
+    if (ptB) ptB.style.transform = 'rotate(' + (-b * 14).toFixed(2) + 'deg) translateY(' + (-R*0.33).toFixed(1) + 'px)';
+  }
+  else if (sc.id === 's7'){
+    // 留白：只有一颗点，60 秒呼吸的相位照走（这里只给一个极慢的明暗）
+    if (void7c){
+      var ph7 = (t % 60) / 60;
+      var br7 = 0.5 - 0.5 * Math.cos(ph7 * 6.2832);
+      void7c.style.opacity = (0.35 + br7 * 0.5).toFixed(3);
+      void7c.style.transform = 'scale(' + (0.8 + br7 * 0.7).toFixed(3) + ')';
+    }
+  }
+  else if (sc.id === 's8'){
+    // 43 块图纸：按场内进度依次点亮；三个数字滚动到位
+    var shown8 = Math.floor(prog * 1.25 * blueCells.length);
+    for (var k8 = 0; k8 < blueCells.length; k8++){
+      var vis8 = k8 < shown8;
+      if (blueCells[k8].style.opacity !== (vis8 ? '1' : '0')){
+        blueCells[k8].style.opacity = vis8 ? '1' : '0';
+      }
+    }
+    // 数字滚动：跟着拍子往上数
+    var p43 = Math.min(1, lb / 10), p0 = Math.min(1, lb / 6), p516 = Math.min(1, lb / 16);
+    if (n43) n43.textContent = Math.round(43 * (1 - Math.pow(1 - p43, 3)));
+    if (n0)  n0.textContent  = Math.round(0 * p0);
+    if (n516) n516.textContent = Math.round(516 * (1 - Math.pow(1 - p516, 3)));
+  }
+  else if (sc.id === 's9'){
+    // 围栏被球撞：球每小节撞一次，被弹回；撞到的那几根柱子闪橙
+    if (ball9 && wallBars.length){
+      var bar9 = Math.floor(lb / 4), bf9 = (lb % 4) / 4;
+      // 球从左往右推进，撞到围栏右端被弹回
+      var travel = (bar9 % 8) / 8;
+      var bounce = bf9 < 0.35 ? (bf9 / 0.35) : 1;
+      var bx = travel * 0.86 + (1 - bounce) * 0.1;
+      var by = 0.5 + Math.sin(b * 3.14159) * 0.34;
+      ball9.style.left = (bx * 100).toFixed(2) + '%';
+      ball9.style.top  = (by * 100).toFixed(2) + '%';
+      var hitX = travel * 0.86, hitBar = Math.round(hitX * 28);
+      for (var w9 = 0; w9 < wallBars.length; w9++){
+        var near = Math.abs(w9 - hitBar) <= 1 && bf9 < 0.5;
+        var c9 = near ? 'hit' : '';
+        if (wallBars[w9].className !== c9) wallBars[w9].className = c9;
+      }
+      ball9.style.transform = 'scale(' + (1 + kickEnv * 0.9).toFixed(3) + ')';
+    }
+    // 「不」字：b256 砸出来（"我怕的是她太听话"）
+    if (no9){
+      var want9 = b >= 256;
+      if (want9 && !no9.classList.contains('on')){
+        no9.classList.remove('on'); void no9.offsetWidth; no9.classList.add('on');
+      }
+      if (!want9 && no9.classList.contains('on')) no9.classList.remove('on');
+    }
+  }
+  else if (sc.id === 's10'){
+    // 说明书逐条出现；b304 stop bar 剧本整列被划掉
+    for (var j10 = 0; j10 < duo10Items.length; j10++){
+      var it10 = duo10Items[j10];
+      if (!it10.on && b >= it10.b){ it10.on = true; it10.el.classList.add('in'); }
+    }
+    if (sc10){
+      var kill = b >= 304;
+      if (sc10.classList.contains('kill') !== kill) sc10.classList.toggle('kill', kill);
+    }
+  }
+  else if (sc.id === 's11'){
+    // 鼓停之后：一圈一圈慢慢扩散
+    if (seed11h){
+      var dt11 = t - S11_BREATHE;
+      if (dt11 > 0){
+        var cyc = (dt11 % 2.4) / 2.4;
+        seed11h.style.transform = 'scale(' + (1 + cyc * 1.5).toFixed(3) + ')';
+        seed11h.style.opacity = ((1 - cyc) * 0.5).toFixed(3);
+      } else {
+        seed11h.style.opacity = '0';
+      }
+    }
+  }
+}
+
+/* ───────── 分场切换 ───────── */
+function setScene(idx){
+  if (idx === curScene) return;
+  if (curScene >= 0){
+    scenes[curScene].classList.remove('on');
+    resetLines(curScene);
+  }
+  curScene = idx;
+  if (idx >= 0){
+    scenes[idx].classList.add('on');
+    var s = SCENES[idx];
+    hudSec.textContent = s.no + ' / ' + s.name + ' · ' + s.sec;
+    // 段落标题卡：进场闪一下
+    if (titleCard){
+      titleCard.textContent = s.no + ' — ' + s.name;
+      titleCard.classList.remove('show');
+      void titleCard.offsetWidth;
+      titleCard.classList.add('show');
+    }
+  }
+}
+function resetLines(idx){
+  var g = lineGroups[idx];
+  for (var i = 0; i < g.length; i++){
+    g[i].on = false;
+    g[i].el.classList.remove('in','past');
+  }
+  var sid = SCENES[idx].id;
+  resetPulse(sid);
+  if (sid === 's4'){
+    for (var v = 0; v < stackEls.length; v++) stackEls[v].classList.remove('in','cur','old');
+    for (var e = 0; e < gate3Els.length; e++) gate3Els[e].classList.remove('on','cur');
+  }
+  if (sid === 's5'){
+    for (var m = 0; m < residBars.length; m++) residBars[m].style.opacity = '0';
+  }
+  if (sid === 's8'){
+    for (var k8 = 0; k8 < blueCells.length; k8++) blueCells[k8].style.opacity = '0';
+  }
+  if (sid === 's9' && no9) no9.classList.remove('on');
+  if (sid === 's10'){
+    for (var j10 = 0; j10 < duo10Items.length; j10++){
+      duo10Items[j10].on = false;
+      duo10Items[j10].el.classList.remove('in');
+    }
+    if (sc10) sc10.classList.remove('kill');
+  }
+}
+
+/* ───────── 按拍入场 ───────── */
+function updateLines(idx, b){
+  if (idx < 0) return;
+  var g = lineGroups[idx];
+  for (var i = 0; i < g.length; i++){
+    var it = g[i];
+    if (!it.on && b >= it.b){
+      it.on = true;
+      it.el.classList.add('in');
+    }
+    if (it.on){
+      // 已唱过的行：不是最后一行的都降灰
+      var isLast = (i === g.length - 1) || !g[i+1].on;
+      it.el.classList.toggle('past', !isLast);
+    }
+  }
+}
+
+/* ───────── 主循环 ───────── */
+function tick(){
+  if (mode !== 'auto') return;
+  var t = audio.currentTime;
+  if (t >= END_T){ finish(); return; }
+
+  var b = beatAt(t);
+  var idx = -1;
+  for (var i = 0; i < SCENES.length; i++){
+    if (b >= SCENES[i].b0 && b < SCENES[i].b1){ idx = i; break; }
+  }
+  var sceneChanged = (idx !== curScene);
+  setScene(idx);
+  updateLines(idx, b);
+  // 切场瞬间清空闪白/冲击包络，避免转场白闪
+  if (sceneChanged){ kickEnv = 0; snareEnv = 0; }
+
+  var bi = Math.floor(b), frac = b - bi;
+  var isDown = (bi % 4 === 0);
+  var e = energyAt(t);
+
+  root.style.setProperty('--beat', frac.toFixed(4));
+  root.style.setProperty('--bpulse', (1 - frac).toFixed(4));
+  root.style.setProperty('--down', isDown ? '1' : '0');
+
+  // 真实鼓点：kick 驱动冲击，snare 驱动闪。跨帧衰减，脉冲才有形状
+  kickEnv *= 0.88; snareEnv *= 0.82;
+  while (dIdx < drumList.length && drumList[dIdx].t <= t){
+    var d = drumList[dIdx];
+    if (d.snare) snareEnv = Math.max(snareEnv, d.s); else kickEnv = Math.max(kickEnv, d.s);
+    dIdx++;
+  }
+  // 场 7 是全曲最安静的一段：把冲击/闪白压到 0，让"抽掉动效"成为设计
+  var still = (idx >= 0 && SCENES[idx].id === 's7');
+  root.style.setProperty('--kick', (still ? 0 : Math.min(1, kickEnv)).toFixed(3));
+  root.style.setProperty('--snare', (still ? 0 : Math.min(1, snareEnv)).toFixed(3));
+  root.style.setProperty('--energy', (still ? e * 0.25 : e).toFixed(3));
+
+  // HUD 读数
+  hudBeat.textContent = 'b' + bi;
+  hudBar.textContent = 'bar ' + (Math.floor(bi/4) + 1);
+  hudE.textContent = 'E ' + e.toFixed(2);
+  if (tcode) tcode.textContent = 't-' + fmt(t);
+  progFill.style.transform = 'scaleX(' + (t / END_T).toFixed(4) + ')';
+
+  // 扫描线：8 小节一个来回（场 7 停住）
+  if (scan && !still){
+    var sp = (t / (P * 32)) % 2;
+    var sv = sp < 1 ? sp : 2 - sp;
+    scan.style.transform = 'translateY(' + (sv * 100).toFixed(2) + 'cqh)';
+  }
+  // 刻度尺：每拍走一格（场 7 停住）
+  if (ruler && !still){
+    ruler.style.transform = 'translateY(' + (-(b % 4) * 2.4).toFixed(3) + 'cqh)';
+  }
+  // 电平条：所有场一起随音量涨缩（场 7 压到最低）
+  var lit = Math.round((still ? e * 0.25 : e) * 24);
+  for (var g = 0; g < meterGroups.length; g++){
+    var cells = meterGroups[g];
+    for (var c = 0; c < cells.length; c++){
+      var cls = (c < lit) ? (c >= 20 ? 'hot' : 'on') : '';
+      if (cells[c].className !== cls) cells[c].className = cls;
+    }
+  }
+  // 十字准星：强拍张开（场 7 停住）
+  if (cross && !still){
+    cross.style.setProperty('--gap', (0.6 + (isDown ? (1 - frac) * 1.6 : 0)).toFixed(3));
+  }
+
+  driveScene(idx, b, t);
+  renderLyric(t);
+  rafId = requestAnimationFrame(tick);
+}
+
+/* ───────── 结束 ───────── */
+function finish(){
+  cancelAnimationFrame(rafId);
+  mode = 'ending';
+  root.classList.add('ending');
+  var v0 = audio.volume, steps = 32, i = 0;
+  var iv = setInterval(function(){
+    i++;
+    audio.volume = Math.max(0, v0 * (1 - i/steps));
+    if (i >= steps){
+      clearInterval(iv);
+      audio.pause();
+      audio.volume = v0;
+      enterManual(true);
+    }
+  }, 50);
+}
+
+/* ───────── 手动模式 ───────── */
+function enterManual(fromTour){
+  cancelAnimationFrame(rafId);
+  mode = 'manual';
+  root.classList.remove('auto','ending');
+  root.classList.add('manual');
+  if (fromTour) root.classList.add('tour-done');
+  setScene(-1);
+  setLyric(-1, -1);
+  window.scrollTo(0, 0);
+  // 进入手动页后触发一次入场（顶部的块立刻出）
+  setTimeout(function(){
+    var top = document.querySelectorAll('.doc .blk:first-child .rv');
+    for (var i = 0; i < top.length; i++) top[i].classList.add('in');
+  }, 60);
+}
+
+/* ───────── 开始巡演 ───────── */
+function startTour(){
+  mode = 'auto';
+  root.classList.remove('manual','tour-done','ending');
+  root.classList.add('auto');
+  window.scrollTo(0, 0);
+  audio.currentTime = 0;
+  audio.volume = 1;
+  dIdx = 0; kickEnv = 0; snareEnv = 0;
+  var p = audio.play();
+  curScene = -1; curLine = -1; curWord = -1;
+  lyricEl.dataset.li = '';
+  if (p && p.catch) p.catch(function(){});
+  rafId = requestAnimationFrame(tick);
+}
+
+
+/* ───────── 手动页：滚动入场 + 进度条 ───────── */
+var docRv = document.querySelectorAll('.doc .rv');
+var docBars = document.querySelectorAll('.doc .pg .bar i');
+function revealAll(){
+  for (var i = 0; i < docRv.length; i++) docRv[i].classList.add('in');
+  for (var j = 0; j < docBars.length; j++){
+    docBars[j].style.width = docBars[j].getAttribute('data-w') + '%';
+  }
+}
+if ('IntersectionObserver' in window){
+  var io = new IntersectionObserver(function(es){
+    for (var i = 0; i < es.length; i++){
+      if (es[i].isIntersecting){
+        var el = es[i].target;
+        el.classList.add('in');
+        // 进度条：进入视口才走
+        var bars = el.querySelectorAll('.pg .bar i');
+        for (var j = 0; j < bars.length; j++){
+          bars[j].style.width = bars[j].getAttribute('data-w') + '%';
+        }
+        io.unobserve(el);
+      }
+    }
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  for (var k = 0; k < docRv.length; k++) io.observe(docRv[k]);
+} else {
+  revealAll();
+}
+
+/* ───────── 绑定 ───────── */
+$('btn-play').addEventListener('click', startTour);
+$('toapp').addEventListener('click', function(e){
+  e.preventDefault();
+  var d = $('doc');
+  if (d) window.scrollTo({ top: d.offsetTop, behavior: 'smooth' });
+});
+// 音频自然播完也进手动（双保险：END_T 算错也不会卡在最后一帧）
+$('bgm').addEventListener('ended', function(){
+  if (mode === 'auto') finish();
+});
+$('btn-manual').addEventListener('click', function(){ audio.pause(); enterManual(false); });
+$('btn-replay').addEventListener('click', startTour);
+
+document.addEventListener('keydown', function(e){
+  if (mode === 'start') return;
+  if (e.key === 'Escape' && mode === 'auto'){ audio.pause(); enterManual(false); }
+  if ((e.key === 'r' || e.key === 'R') && mode === 'manual'){ startTour(); }
+});
+
+})();
+
+</script>
+</body>
+</html>
