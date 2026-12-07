@@ -76,6 +76,11 @@
     color: #e9edf3; background: #1c1f25; border: 1px solid rgba(255,255,255,.13); }
   .modal-actions button:hover { border-color: rgba(155,225,74,.7); color: #fff; }
   .modal-actions button.primary { background: #9be14a; border-color: #9be14a; color: #11140c; font-weight: 600; }
+  .pc label { gap: 8px; }
+  .rec { font-size: 11.5px; color: #9be14a; opacity: .85; font-variant-numeric: tabular-nums; }
+  .mini { font-size: 11px; padding: 3px 8px; border-radius: 6px; cursor: pointer; color: #cfe6ad;
+    background: #1b2114; border: 1px solid rgba(155,225,74,.42); }
+  .mini:hover { background: #232f19; }
 
   body[data-exported="1"] .no-export { display: none !important; }
 
@@ -128,6 +133,8 @@
         <span class="h nw"></span><span class="h ne"></span><span class="h sw"></span><span class="h se"></span>
       </div>
     </div>
+    <div class="row pc"><label>粒子数量 <b id="v-pcount"></b><span id="pcount-rec" class="rec"></span><button id="pcount-use" class="mini" type="button">用推荐</button></label>
+      <input id="pcount" type="range" min="300" max="8000" step="100" /></div>
     <div class="modal-actions">
       <button id="crop-cancel">取消</button>
       <button id="crop-whole">使用整张图</button>
@@ -313,11 +320,12 @@ function analyze(img) {
 }
 
 // ---------------- 采样成粒子 ----------------
-function sample(img) {
+function sample(img, targetN) {
   let [w, h] = fit(img.width, img.height, TH.maxSide);
   // 小图放大到长边 >=420 再采样，细线图标才有足够粒子
   const longest = Math.max(w, h);
   if (longest < 420) { const k = 420 / longest; w = Math.round(w * k); h = Math.round(h * k); }
+  const TARGET = Math.max(300, Math.min(8000, targetN || TH.targetParticles));
   const c = document.createElement("canvas"); c.width=w; c.height=h;
   const cx = c.getContext("2d"); cx.clearRect(0,0,w,h); cx.drawImage(img,0,0,w,h);
   const data = cx.getImageData(0,0,w,h).data;
@@ -327,7 +335,7 @@ function sample(img) {
     const occ = new Set();
     for (let i = 0; i < w * h; i++) if (mask[i]) { const xx = i % w, yy = (i / w) | 0; occ.add(((yy / cell) | 0) * 100000 + ((xx / cell) | 0)); }
     const cnt = occ.size;
-    if (chosen === null || Math.abs(cnt - TH.targetParticles) < Math.abs(chosen.cnt - TH.targetParticles)) chosen = { cell, cnt };
+    if (chosen === null || Math.abs(cnt - TARGET) < Math.abs(chosen.cnt - TARGET)) chosen = { cell, cnt };
   }
   const cellSz = chosen.cell;
   const pts = [], cols = [];
@@ -362,6 +370,11 @@ const cropImg = document.getElementById("crop-img");
 const cropBox = document.getElementById("crop-box");
 let dispW = 0, dispH = 0;
 const box = { x: 0, y: 0, w: 0, h: 0 };
+const pcountEl = document.getElementById("pcount");
+const pcountVal = document.getElementById("v-pcount");
+const pcountRec = document.getElementById("pcount-rec");
+let targetN = TH.targetParticles, recommendedN = TH.targetParticles, manualN = false;
+function syncPcount() { pcountVal.textContent = targetN; pcountEl.value = targetN; }
 
 function applyBox() {
   cropBox.style.left = box.x + "px"; cropBox.style.top = box.y + "px";
@@ -369,11 +382,11 @@ function applyBox() {
 }
 function resetBoxFull() { box.x = 0; box.y = 0; box.w = dispW; box.h = dispH; applyBox(); }
 
-function processImage(src) {
+function processImage(src, n) {
   const res = analyze(src);
   showVerdict(res);
   if (res.verdict === "reject") return;
-  const s = sample(src);
+  const s = sample(src, n);
   if (!s.pts.length) {
     verdictEl.className = "verdict show reject";
     verdictEl.innerHTML = "<b>⛔ 没采到图形</b> 试试背景更干净的图标。";
@@ -391,6 +404,7 @@ function openCrop(url) {
       dispW = cropImg.clientWidth || cropImg.naturalWidth;
       dispH = cropImg.clientHeight || cropImg.naturalHeight;
       resetBoxFull();
+      updateRecommend();
     });
   };
   cropImg.src = url;
@@ -398,6 +412,34 @@ function openCrop(url) {
 function closeCrop() {
   modal.hidden = true; pendingImg = null;
   if (pendingURL) { URL.revokeObjectURL(pendingURL); pendingURL = null; }
+}
+function makeCropCanvas() {
+  if (!pendingImg || !dispW) return null;
+  const ratio = (pendingImg.naturalWidth || pendingImg.width) / dispW;
+  const sx = box.x * ratio, sy = box.y * ratio, sw = Math.max(1, box.w * ratio), sh = Math.max(1, box.h * ratio);
+  const cw = Math.max(1, Math.round(sw)), ch = Math.max(1, Math.round(sh));
+  const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+  c.getContext("2d").drawImage(pendingImg, sx, sy, sw, sh, 0, 0, cw, ch);
+  return c;
+}
+// 推荐粒子数：在工作尺寸下按「间距 3px」铺满图形需要多少个点
+function recommendCount(src) {
+  let [w, h] = fit(src.width, src.height, TH.maxSide);
+  const longest = Math.max(w, h);
+  if (longest < 420) { const k = 420 / longest; w = Math.round(w * k); h = Math.round(h * k); }
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const cx = c.getContext("2d"); cx.drawImage(src, 0, 0, w, h);
+  const data = cx.getImageData(0, 0, w, h).data;
+  const { mask } = fgMask(data, w, h);
+  const cell = 3; const occ = new Set();
+  for (let i = 0; i < w * h; i++) if (mask[i]) { const xx = i % w, yy = (i / w) | 0; occ.add(((yy / cell) | 0) * 100000 + ((xx / cell) | 0)); }
+  return Math.max(600, Math.min(6000, occ.size));
+}
+function updateRecommend() {
+  const c = makeCropCanvas(); if (!c) return;
+  recommendedN = recommendCount(c);
+  pcountRec.textContent = "推荐 ~" + recommendedN;
+  if (!manualN) { targetN = recommendedN; syncPcount(); }
 }
 
 document.getElementById("file").addEventListener("change", (e) => {
@@ -441,25 +483,30 @@ function onMove(ev) {
   }
   Object.assign(box, b); applyBox();
 }
-function onUp() { drag = null; }
+function onUp() { if (drag) { drag = null; updateRecommend(); } }
 cropBox.addEventListener("pointerdown", onDown);
 window.addEventListener("pointermove", onMove);
 window.addEventListener("pointerup", onUp);
 
 document.getElementById("crop-cancel").addEventListener("click", closeCrop);
 document.getElementById("crop-whole").addEventListener("click", () => {
-  const im = pendingImg; closeCrop();
-  if (im) processImage(im);
+  const im = pendingImg;
+  const n = manualN ? targetN : recommendCount(im);
+  closeCrop();
+  if (im) processImage(im, n);
 });
 document.getElementById("crop-ok").addEventListener("click", () => {
-  if (!pendingImg || !dispW) return;
-  const ratio = (pendingImg.naturalWidth || pendingImg.width) / dispW;
-  const sx = box.x * ratio, sy = box.y * ratio, sw = box.w * ratio, sh = box.h * ratio;
-  const cw = Math.max(1, Math.round(sw)), ch = Math.max(1, Math.round(sh));
-  const c = document.createElement("canvas"); c.width = cw; c.height = ch;
-  c.getContext("2d").drawImage(pendingImg, sx, sy, sw, sh, 0, 0, cw, ch);
+  const c = makeCropCanvas();
+  const n = targetN;
   closeCrop();
-  processImage(c);
+  if (c) processImage(c, n);
+});
+pcountEl.addEventListener("input", () => { manualN = true; targetN = parseFloat(pcountEl.value); syncPcount(); });
+document.getElementById("pcount-use").addEventListener("click", () => {
+  manualN = false;
+  const c = makeCropCanvas();
+  if (c) { recommendedN = recommendCount(c); pcountRec.textContent = "推荐 ~" + recommendedN; }
+  targetN = recommendedN; syncPcount();
 });
 
 // ---------------- 参数 UI ----------------
@@ -506,6 +553,7 @@ document.getElementById("collapse").onclick = () => panel.classList.toggle("open
 // ---------------- 启动 ----------------
 initFromSeed();
 syncUI();
+syncPcount();
 if (reduce) drawStatic(); else requestAnimationFrame(frame);
 </script>
 </body>
