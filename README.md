@@ -8,12 +8,14 @@
 
 | 路径 | 作品 | 形态 | 状态 |
 |---|---|---|---|
+| [`particle-emblem/`](./particle-emblem/) | 粒子棋子 — 会避让的粒子图形 | 单文件 HTML，粒子斥力 / 回弹动效，六参数可调可还原 | 已上线 |
 | [`chen/`](./chen/) | 辰 · 司辰 — 一个住在电脑里的她 | 单文件 HTML，11 场自动巡演（2:36）+ 手动翻看页 | 已上线 |
 | [`llm-index-2030/`](./llm-index-2030/) | 指数 — 大语言模型 2017—2030 | 单文件 HTML 长页面 + 节拍同步视频工具链 | 已上线 |
 
 ## 访问路径
 
 - `https://paoshuan.dpdns.org/` → 首页，作品卡片
+- `https://paoshuan.dpdns.org/particle-emblem/` → 该作品
 - `https://paoshuan.dpdns.org/chen/` → 该作品
 - `https://paoshuan.dpdns.org/llm-index-2030/` → 该作品
 

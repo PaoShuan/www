@@ -13,6 +13,7 @@
 wrangler.toml
 AGENTS.md
 README.md
+page-settings.json
 
 # ---- 非站点辅助目录：任何 `_` 开头的一律不上线（通配，不再逐个枚举）----
 _*
