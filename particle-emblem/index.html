@@ -54,6 +54,29 @@
   #foot a { pointer-events: auto; color: #b6bcc6; text-decoration: none; display: inline-block; padding: 6px 4px; }
   #foot a:hover { color: #9be14a; }
 
+  /* 裁剪弹窗 */
+  .modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.74); padding: 16px; }
+  .modal[hidden] { display: none; }
+  .modal-inner { background: #101216; border: 1px solid rgba(255,255,255,.12); border-radius: 14px;
+    padding: 14px; max-width: 94vw; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .modal-head { font-size: 13px; color: #e6eaf0; margin: 0 0 4px; font-weight: 600; }
+  .modal-note { font-size: 12px; color: #8a8f99; margin: 0 0 10px; }
+  .crop-stage { position: relative; display: inline-block; line-height: 0; overflow: hidden; max-width: 100%; }
+  .crop-stage img { display: block; max-width: 84vw; max-height: 58vh; user-select: none; -webkit-user-drag: none; }
+  .crop-box { position: absolute; left: 0; top: 0; box-sizing: border-box; border: 1px solid #9be14a;
+    box-shadow: 0 0 0 9999px rgba(0,0,0,.55); cursor: move; touch-action: none; }
+  .crop-box .h { position: absolute; width: 14px; height: 14px; background: #9be14a; border-radius: 3px; }
+  .crop-box .h.nw { left: -7px; top: -7px; cursor: nwse-resize; }
+  .crop-box .h.ne { right: -7px; top: -7px; cursor: nesw-resize; }
+  .crop-box .h.sw { left: -7px; bottom: -7px; cursor: nesw-resize; }
+  .crop-box .h.se { right: -7px; bottom: -7px; cursor: nwse-resize; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+  .modal-actions button { padding: 8px 14px; font-size: 12.5px; cursor: pointer; border-radius: 8px;
+    color: #e9edf3; background: #1c1f25; border: 1px solid rgba(255,255,255,.13); }
+  .modal-actions button:hover { border-color: rgba(155,225,74,.7); color: #fff; }
+  .modal-actions button.primary { background: #9be14a; border-color: #9be14a; color: #11140c; font-weight: 600; }
+
   body[data-exported="1"] .no-export { display: none !important; }
 
   @media (max-width: 640px) {
@@ -93,6 +116,24 @@
     <input id="dot" type="range" min="0.8" max="3.2" step="0.1" /></div>
 
   <div class="btns"><button id="b-reset">一键还原</button><button id="b-export" class="primary no-export">导出离线文件</button></div>
+</div>
+
+<div id="crop-modal" class="modal no-export" hidden>
+  <div class="modal-inner">
+    <div class="modal-head">截取要转成粒子的部分</div>
+    <div class="modal-note">拖动选框、拉四角调整；也可以直接点「使用整张图」。</div>
+    <div class="crop-stage" id="crop-stage">
+      <img id="crop-img" alt="待裁剪的图片" />
+      <div class="crop-box" id="crop-box">
+        <span class="h nw"></span><span class="h ne"></span><span class="h sw"></span><span class="h se"></span>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button id="crop-cancel">取消</button>
+      <button id="crop-whole">使用整张图</button>
+      <button id="crop-ok" class="primary">确认裁剪</button>
+    </div>
+  </div>
 </div>
 
 <div id="foot">
@@ -302,23 +343,110 @@ function showVerdict(res) {
   verdictEl.innerHTML = "<b>" + head + "</b> " + detail +
     "<br><span style='opacity:.7'>颜色 " + m.C + " 种 · 边缘 " + Math.round(m.E*100) + "% · 重建误差 " + Math.round(m.R*100) + "% · 覆盖 " + Math.round(m.F*100) + "%</span>";
 }
+let pendingImg = null, pendingURL = null;
+const modal = document.getElementById("crop-modal");
+const cropImg = document.getElementById("crop-img");
+const cropBox = document.getElementById("crop-box");
+let dispW = 0, dispH = 0;
+const box = { x: 0, y: 0, w: 0, h: 0 };
+
+function applyBox() {
+  cropBox.style.left = box.x + "px"; cropBox.style.top = box.y + "px";
+  cropBox.style.width = box.w + "px"; cropBox.style.height = box.h + "px";
+}
+function resetBoxFull() { box.x = 0; box.y = 0; box.w = dispW; box.h = dispH; applyBox(); }
+
+function processImage(src) {
+  const res = analyze(src);
+  showVerdict(res);
+  if (res.verdict === "reject") return;
+  const s = sample(src);
+  if (!s.pts.length) {
+    verdictEl.className = "verdict show reject";
+    verdictEl.innerHTML = "<b>⛔ 没采到图形</b> 试试背景更干净的图标。";
+    return;
+  }
+  loadData(s.W, s.H, s.pts, s.cols);
+  if (reduce) drawStatic();
+}
+
+function openCrop(url) {
+  pendingURL = url;
+  modal.hidden = false;
+  cropImg.onload = () => {
+    requestAnimationFrame(() => {
+      dispW = cropImg.clientWidth || cropImg.naturalWidth;
+      dispH = cropImg.clientHeight || cropImg.naturalHeight;
+      resetBoxFull();
+    });
+  };
+  cropImg.src = url;
+}
+function closeCrop() {
+  modal.hidden = true; pendingImg = null;
+  if (pendingURL) { URL.revokeObjectURL(pendingURL); pendingURL = null; }
+}
+
 document.getElementById("file").addEventListener("change", (e) => {
   const f = e.target.files && e.target.files[0];
   if (!f) return;
   const url = URL.createObjectURL(f);
   const im = new Image();
-  im.onload = () => {
-    const res = analyze(im);
-    showVerdict(res);
-    if (res.verdict === "reject") { URL.revokeObjectURL(url); return; }
-    const s = sample(im);
-    URL.revokeObjectURL(url);
-    if (!s.pts.length) { verdictEl.className = "verdict show reject"; verdictEl.innerHTML = "<b>⛔ 没采到图形</b> 试试背景更干净的图标。"; return; }
-    loadData(s.W, s.H, s.pts, s.cols);
-    if (reduce) drawStatic();
-  };
-  im.onerror = () => { verdictEl.className = "verdict show reject"; verdictEl.textContent = "图片读不出来，换一张试试。"; };
+  im.onload = () => { pendingImg = im; openCrop(url); };
+  im.onerror = () => { verdictEl.className = "verdict show reject"; verdictEl.textContent = "图片读不出来，换一张试试。"; URL.revokeObjectURL(url); };
   im.src = url;
+  e.target.value = "";
+});
+
+// 拖动 / 四角缩放
+let drag = null;
+function onDown(ev) {
+  const t = ev.target;
+  const mode = (t.classList && t.classList.contains("nw")) ? "nw"
+    : (t.classList && t.classList.contains("ne")) ? "ne"
+    : (t.classList && t.classList.contains("sw")) ? "sw"
+    : (t.classList && t.classList.contains("se")) ? "se" : "move";
+  drag = { mode, sx: ev.clientX, sy: ev.clientY, b0: { ...box } };
+  ev.preventDefault();
+}
+function onMove(ev) {
+  if (!drag) return;
+  const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
+  const b = { ...drag.b0 }; const MIN = 24;
+  if (drag.mode === "move") {
+    b.x = Math.min(Math.max(0, b.x + dx), Math.max(0, dispW - b.w));
+    b.y = Math.min(Math.max(0, b.y + dy), Math.max(0, dispH - b.h));
+  } else {
+    let x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h;
+    if (drag.mode === "nw") { x0 += dx; y0 += dy; }
+    if (drag.mode === "ne") { x1 += dx; y0 += dy; }
+    if (drag.mode === "sw") { x0 += dx; y1 += dy; }
+    if (drag.mode === "se") { x1 += dx; y1 += dy; }
+    x0 = Math.max(0, Math.min(x0, x1 - MIN)); y0 = Math.max(0, Math.min(y0, y1 - MIN));
+    x1 = Math.min(dispW, Math.max(x1, x0 + MIN)); y1 = Math.min(dispH, Math.max(y1, y0 + MIN));
+    b.x = x0; b.y = y0; b.w = x1 - x0; b.h = y1 - y0;
+  }
+  Object.assign(box, b); applyBox();
+}
+function onUp() { drag = null; }
+cropBox.addEventListener("pointerdown", onDown);
+window.addEventListener("pointermove", onMove);
+window.addEventListener("pointerup", onUp);
+
+document.getElementById("crop-cancel").addEventListener("click", closeCrop);
+document.getElementById("crop-whole").addEventListener("click", () => {
+  const im = pendingImg; closeCrop();
+  if (im) processImage(im);
+});
+document.getElementById("crop-ok").addEventListener("click", () => {
+  if (!pendingImg || !dispW) return;
+  const ratio = (pendingImg.naturalWidth || pendingImg.width) / dispW;
+  const sx = box.x * ratio, sy = box.y * ratio, sw = box.w * ratio, sh = box.h * ratio;
+  const cw = Math.max(1, Math.round(sw)), ch = Math.max(1, Math.round(sh));
+  const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+  c.getContext("2d").drawImage(pendingImg, sx, sy, sw, sh, 0, 0, cw, ch);
+  closeCrop();
+  processImage(c);
 });
 
 // ---------------- 参数 UI ----------------
