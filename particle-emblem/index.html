@@ -146,8 +146,9 @@
 // ----------------------------- 阈值（可按真实样张再校准）-----------------------------
 const TH = {
   colorsPass: 16, colorsReject: 32,
-  edgePass: 0.15, edgeReject: 0.30,
-  reconPass: 0.15, reconReject: 0.28,
+  edgePass: 0.18, edgeReject: 0.40,   // 边缘像素 / 整图面积
+  flatPass: 0.65, flatReject: 0.50,   // 平坦度（照片低、线稿/图标高）
+  reconGrey: 0.15,                    // 重建误差只作提示，不硬拒（线稿天然偏高）
   covMin: 0.02, covMax: 0.90,
   targetParticles: 3600, maxSide: 760
 };
@@ -278,9 +279,17 @@ function analyze(img) {
     const i=yy*w+xx;
     const gx = -g[i-w-1]-2*g[i-1]-g[i+w-1]+g[i-w+1]+2*g[i+1]+g[i+w+1];
     const gy = -g[i-w-1]-2*g[i-w]-g[i-w+1]+g[i+w-1]+2*g[i+w]+g[i+w+1];
-    if (Math.hypot(gx,gy) > 90 && mask[i]) edge++;
+    if (Math.hypot(gx,gy) > 90) edge++;
   }
-  const E = fg ? edge / fg : 0;
+  const E = edge / n;  // 边缘像素 / 整图面积（旧口径除前景，细线稿天然接近 1，会误拒）
+  // 平坦度：3x3 局部方差 < 10 的像素占比（照片低、线稿/图标高）
+  let flat = 0;
+  for (let yy=1; yy<h-1; yy++) for (let xx=1; xx<w-1; xx++){
+    const i=yy*w+xx; let s1=0, s2=0;
+    for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++){ const v=g[i+dy*w+dx]; s1+=v; s2+=v*v; }
+    const mm=s1/9; if (s2/9 - mm*mm < 10) flat++;
+  }
+  const FL = flat / ((w-2)*(h-2));
   // 降采样重建误差（32→回放）
   const c32 = document.createElement("canvas"); c32.width=32; c32.height=32; c32.getContext("2d").drawImage(c,0,0,32,32);
   const cUp = document.createElement("canvas"); cUp.width=w; cUp.height=h; const ux=cUp.getContext("2d"); ux.drawImage(c32,0,0,w,h);
@@ -288,29 +297,33 @@ function analyze(img) {
   let se=0; for (let i=0;i<n;i++){ const j=i*4; const y1=0.299*data[j]+0.587*data[j+1]+0.114*data[j+2]; const y2=0.299*up[j]+0.587*up[j+1]+0.114*up[j+2]; const d=y1-y2; se+=d*d; }
   const R = Math.sqrt(se/n) / 255;
 
-  // 判定
+  // 判定：硬拒只看「颜色太多 / 边缘太密 / 纹理太杂 / 覆盖越界」，重建误差只提示
   let hard = false, grey = false; const why = [];
   if (C > TH.colorsReject) { hard = true; why.push("颜色太多（约 " + C + " 种）"); }
   else if (C > TH.colorsPass) { grey = true; why.push("颜色偏多（约 " + C + " 种）"); }
   if (E > TH.edgeReject) { hard = true; why.push("细节太碎（边缘密度 " + Math.round(E*100) + "%）"); }
   else if (E > TH.edgePass) { grey = true; why.push("细节偏多（边缘密度 " + Math.round(E*100) + "%）"); }
-  if (R > TH.reconReject) { hard = true; why.push("细节过密（重建误差 " + Math.round(R*100) + "%）"); }
-  else if (R > TH.reconPass) { grey = true; why.push("细节偏多（重建误差 " + Math.round(R*100) + "%）"); }
+  if (FL < TH.flatReject) { hard = true; why.push("纹理太杂（平坦度 " + Math.round(FL*100) + "%）"); }
+  else if (FL < TH.flatPass) { grey = true; why.push("纹理偏杂（平坦度 " + Math.round(FL*100) + "%）"); }
+  if (R > TH.reconGrey) { grey = true; why.push("细节偏多（重建误差 " + Math.round(R*100) + "%）"); }
   if (F < TH.covMin) { hard = true; why.push("几乎是空白"); }
   if (F > TH.covMax) { hard = true; why.push("几乎填满（没有可辨形状）"); }
   const verdict = hard ? "reject" : (grey ? "grey" : "pass");
-  return { verdict, why, metrics: { C, E, R, F } };
+  return { verdict, why, metrics: { C, E, R, F, FL } };
 }
 
 // ---------------- 采样成粒子 ----------------
 function sample(img) {
-  const [w, h] = fit(img.width, img.height, TH.maxSide);
+  let [w, h] = fit(img.width, img.height, TH.maxSide);
+  // 小图放大到长边 >=420 再采样，细线图标才有足够粒子
+  const longest = Math.max(w, h);
+  if (longest < 420) { const k = 420 / longest; w = Math.round(w * k); h = Math.round(h * k); }
   const c = document.createElement("canvas"); c.width=w; c.height=h;
   const cx = c.getContext("2d"); cx.clearRect(0,0,w,h); cx.drawImage(img,0,0,w,h);
   const data = cx.getImageData(0,0,w,h).data;
   const { mask } = fgMask(data, w, h);
   let chosen = null;
-  for (let cell=2; cell<=20; cell++) {
+  for (let cell=1; cell<=20; cell++) {
     const occ = new Set();
     for (let i = 0; i < w * h; i++) if (mask[i]) { const xx = i % w, yy = (i / w) | 0; occ.add(((yy / cell) | 0) * 100000 + ((xx / cell) | 0)); }
     const cnt = occ.size;
@@ -341,7 +354,7 @@ function showVerdict(res) {
     : "⛔ 拒绝：这张图太复杂了";
   const detail = res.why.length ? "（" + res.why.join("；") + "）" : "";
   verdictEl.innerHTML = "<b>" + head + "</b> " + detail +
-    "<br><span style='opacity:.7'>颜色 " + m.C + " 种 · 边缘 " + Math.round(m.E*100) + "% · 重建误差 " + Math.round(m.R*100) + "% · 覆盖 " + Math.round(m.F*100) + "%</span>";
+    "<br><span style='opacity:.7'>颜色 " + m.C + " 种 · 边缘 " + Math.round(m.E*100) + "% · 重建误差 " + Math.round(m.R*100) + "% · 平坦度 " + Math.round(m.FL*100) + "% · 覆盖 " + Math.round(m.F*100) + "%</span>";
 }
 let pendingImg = null, pendingURL = null;
 const modal = document.getElementById("crop-modal");
