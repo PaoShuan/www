@@ -188,6 +188,10 @@ git push  →  Cloudflare Workers Builds 自动构建  →  上线
 
 | slug | 是什么 | URL | 状态 |
 |---|---|---|---|
+| `rainy-night-shop` | 雨夜小卖部 · Three.js 雨夜街景 | `/rainy-night-shop/` | 原版展示 |
+| `lake-garden` | 湖中花园 · Three.js 湖心小岛 | `/lake-garden/` | 原版展示 |
+| `black-hole-game` | 黑洞吞噬 · Canvas 限时游戏 | `/black-hole-game/` | 原版展示 |
+| `wireframe-cube` | 线框立方体 · Canvas 透视投影与惯性 | `/wireframe-cube/` | 原版展示 |
 | `particle-emblem` | “粒子图形”：上传简单图标/Logo → 转成数千粒子（鼠标避让+弹簧回位）；带复杂度检测（太复杂拒收）+ 导出离线 HTML；六参数可调可还原，单文件 | `/particle-emblem/` | 已上线 |
 | `chen` | “辰 · 司辰” AI 伴侣项目概念宣传页：11 场自动巡演（2:36，配乐卡点）+ 手动翻看页，单文件 | `/chen/` | 已上线 |
 | `llm-index-2030` | “指数 — 大语言模型 2017—2030” 单文件长页面，配 beat 同步视频渲染工具 | `/llm-index-2030/` | 已上线 |

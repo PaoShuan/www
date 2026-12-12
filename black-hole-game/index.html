@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>黑洞吞噬</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body {
+    width:100%; height:100%; overflow:hidden;
+    background:#04050a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color:#e8eefc;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:none;
+  }
+  #game { display:block; width:100%; height:100%; cursor:none; }
+
+  /* ---------- HUD ---------- */
+  #hud {
+    position:fixed; inset:0;
+    padding:20px 24px;
+    display:flex; justify-content:space-between; align-items:flex-start;
+    pointer-events:none;
+    font-variant-numeric: tabular-nums;
+    opacity:0; transition:opacity .4s;
+  }
+  #hud.show { opacity:1; }
+  .stat { display:flex; flex-direction:column; gap:1px; }
+  .stat .label {
+    font-size:10px; letter-spacing:2.5px;
+    color:rgba(180,200,255,.42);
+    font-weight:600;
+  }
+  .stat .value {
+    font-size:26px; font-weight:800; line-height:1.1;
+    color:#fff;
+    text-shadow:0 0 22px rgba(255,157,61,.7);
+  }
+  .stat.right { align-items:flex-end; }
+  #timeEl.warn { color:#ff5a5a; text-shadow:0 0 22px rgba(255,60,60,.9); animation:pulse .5s infinite alternate; }
+  @keyframes pulse { from{opacity:1;} to{opacity:.45;} }
+
+  #timebar {
+    position:fixed; top:0; left:0; right:0; height:3px;
+    background:rgba(255,255,255,.05);
+    opacity:0; transition:opacity .4s;
+  }
+  #timebar.show { opacity:1; }
+  #timebar i {
+    display:block; height:100%; width:100%;
+    background:linear-gradient(90deg,#ff9d3d,#ffd66b);
+    box-shadow:0 0 14px rgba(255,157,61,.85);
+    transition:background .3s;
+  }
+  #timebar i.warn { background:linear-gradient(90deg,#ff3b3b,#ff9d3d); box-shadow:0 0 14px rgba(255,60,60,.9); }
+
+  /* ---------- 弹窗 ---------- */
+  #overlay {
+    position:fixed; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    padding:24px;
+    background:radial-gradient(ellipse at center, rgba(12,14,30,.72), rgba(2,3,8,.95));
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+    opacity:0; pointer-events:none;
+    transition:opacity .35s;
+  }
+  #overlay.show { opacity:1; pointer-events:auto; }
+
+  .panel {
+    width:100%; max-width:440px;
+    padding:38px 30px;
+    text-align:center;
+    border-radius:26px;
+    background:rgba(16,20,40,.72);
+    border:1px solid rgba(255,255,255,.09);
+    box-shadow:0 30px 90px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.07);
+    animation:pop .42s cubic-bezier(.2,1.2,.4,1);
+  }
+  @keyframes pop {
+    from { transform:scale(.9) translateY(14px); opacity:0; }
+    to   { transform:scale(1) translateY(0); opacity:1; }
+  }
+
+  .panel h1 {
+    font-size:34px; font-weight:800; letter-spacing:5px;
+    margin-bottom:6px;
+    background:linear-gradient(115deg,#ffd66b,#ff9d3d 42%,#b46bff);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 0 24px rgba(255,157,61,.45));
+  }
+  .panel h2 {
+    font-size:26px; font-weight:800; letter-spacing:3px;
+    margin-bottom:20px; color:#ffd66b;
+  }
+  .panel .sub {
+    font-size:13px; color:rgba(190,205,240,.6);
+    letter-spacing:.5px; margin-bottom:22px; line-height:1.7;
+  }
+  .tips {
+    display:flex; flex-direction:column; gap:10px;
+    margin-bottom:8px;
+    font-size:12.5px;
+    color:rgba(200,215,250,.72);
+    line-height:1.5;
+  }
+  .tips div {
+    padding:9px 14px;
+    border-radius:11px;
+    background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.055);
+    text-align:left;
+  }
+
+  button {
+    margin-top:24px;
+    padding:14px 46px;
+    font-family:inherit;
+    font-size:15px; font-weight:800; letter-spacing:3px;
+    color:#201000;
+    background:linear-gradient(135deg,#ffd66b,#ff9d3d);
+    border:none; border-radius:100px;
+    cursor:pointer;
+    box-shadow:0 10px 34px rgba(255,157,61,.35), inset 0 1px 0 rgba(255,255,255,.55);
+    transition:transform .15s, box-shadow .15s;
+  }
+  button:hover { transform:translateY(-2px); box-shadow:0 14px 44px rgba(255,157,61,.55), inset 0 1px 0 rgba(255,255,255,.55); }
+  button:active { transform:translateY(0) scale(.96); }
+
+  .result { display:flex; justify-content:center; gap:12px; margin-bottom:16px; }
+  .result > div {
+    flex:1;
+    padding:14px 8px;
+    border-radius:15px;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.07);
+  }
+  .result span {
+    display:block; font-size:10px; letter-spacing:2px;
+    color:rgba(180,200,255,.45); margin-bottom:5px;
+  }
+  .result b {
+    display:block; font-size:24px; font-weight:800;
+    color:#fff; font-variant-numeric:tabular-nums;
+    text-shadow:0 0 18px rgba(255,157,61,.6);
+  }
+  .rank {
+    font-size:15px; font-weight:700; letter-spacing:2px;
+    color:#ffd66b;
+    padding:12px;
+    border-radius:13px;
+    background:rgba(255,157,61,.1);
+    border:1px solid rgba(255,157,61,.22);
+  }
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="timebar"><i></i></div>
+
+<div id="hud">
+  <div class="stat">
+    <span class="label">分数</span>
+    <span class="value" id="scoreEl">0</span>
+    <span class="label" style="margin-top:6px;">体积</span>
+    <span class="value" id="sizeEl" style="font-size:17px;">18</span>
+  </div>
+  <div class="stat right">
+    <span class="label">剩余时间</span>
+    <span class="value" id="timeEl">60.0</span>
+  </div>
+</div>
+
+<div id="overlay" class="show">
+  <div class="panel" id="panel"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ============================================================
+//  基础工具
+// ============================================================
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const rand = (a, b) => a + Math.random() * (b - a);
+const randInt = (a, b) => Math.floor(rand(a, b + 1));
+const TAU = Math.PI * 2;
+
+// ============================================================
+//  DOM
+// ============================================================
+const canvas      = document.getElementById('game');
+const ctx         = canvas.getContext('2d');
+const hud         = document.getElementById('hud');
+const timebar     = document.getElementById('timebar');
+const timebarFill = timebar.querySelector('i');
+const overlay     = document.getElementById('overlay');
+const panel       = document.getElementById('panel');
+const scoreEl     = document.getElementById('scoreEl');
+const sizeEl      = document.getElementById('sizeEl');
+const timeEl      = document.getElementById('timeEl');
+
+// ============================================================
+//  尺寸 / 背景
+// ============================================================
+let W = 0, H = 0, dpr = 1;
+let bgCanvas = null;
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width  = Math.floor(W * dpr);
+  canvas.height = Math.floor(H * dpr);
+  canvas.style.width  = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  buildBackground();
+  buildStars();
+
+  if (G.mode === 'menu') {
+    G.hole.x = W / 2; G.hole.y = H / 2;
+    G.target.x = W / 2; G.target.y = H / 2;
+  }
+}
+
+function buildBackground() {
+  bgCanvas = document.createElement('canvas');
+  bgCanvas.width  = Math.floor(W * dpr);
+  bgCanvas.height = Math.floor(H * dpr);
+  const b = bgCanvas.getContext('2d');
+  b.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  b.fillStyle = '#04050a';
+  b.fillRect(0, 0, W, H);
+
+  // 星云
+  const hues = [205, 265, 300, 175, 230, 285];
+  const big = Math.max(W, H);
+  for (let i = 0; i < 6; i++) {
+    const x = rand(0, W), y = rand(0, H);
+    const r = big * rand(0.22, 0.55);
+    const g = b.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `hsla(${hues[i]}, 85%, 55%, 0.075)`);
+    g.addColorStop(0.55, `hsla(${hues[i]}, 85%, 50%, 0.03)`);
+    g.addColorStop(1, `hsla(${hues[i]}, 85%, 50%, 0)`);
+    b.fillStyle = g;
+    b.fillRect(0, 0, W, H);
+  }
+}
+
+const stars = [];
+function buildStars() {
+  stars.length = 0;
+  const n = Math.min(320, Math.round(W * H / 5200));
+  for (let i = 0; i < n; i++) {
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: rand(0.35, 1.5),
+      a: rand(0.18, 0.85),
+      phase: Math.random() * TAU,
+      spd: rand(0.6, 2.6)
+    });
+  }
+}
+
+// ============================================================
+//  音效
+// ============================================================
+let actx = null;
+function initAudio() {
+  if (actx) return;
+  try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; }
+}
+function sfxEat(size) {
+  if (!actx || actx.state === 'suspended') return;
+  const t = actx.currentTime;
+  const osc = actx.createOscillator();
+  const g   = actx.createGain();
+  osc.type = 'sine';
+  const base = clamp(520 - size * 6, 120, 520);
+  osc.frequency.setValueAtTime(base * 1.8, t);
+  osc.frequency.exponentialRampToValueAtTime(base * 0.55, t + 0.14);
+  g.gain.setValueAtTime(0.001, t);
+  g.gain.exponentialRampToValueAtTime(clamp(0.05 + size * 0.0016, 0.03, 0.12), t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0008, t + 0.17);
+  osc.connect(g); g.connect(actx.destination);
+  osc.start(t); osc.stop(t + 0.19);
+}
+function sfxEnd() {
+  if (!actx || actx.state === 'suspended') return;
+  const t = actx.currentTime;
+  const osc = actx.createOscillator();
+  const g = actx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(340, t);
+  osc.frequency.exponentialRampToValueAtTime(70, t + 0.7);
+  g.gain.setValueAtTime(0.09, t);
+  g.gain.exponentialRampToValueAtTime(0.0008, t + 0.75);
+  osc.connect(g); g.connect(actx.destination);
+  osc.start(t); osc.stop(t + 0.78);
+}
+
+// ============================================================
+//  游戏状态
+// ============================================================
+const G = {
+  mode: 'menu',          // menu | playing | over
+  time: 60,
+  maxTime: 60,
+  score: 0,
+  eaten: 0,
+  shake: 0,
+  hole:   { x: 0, y: 0, r: 18 },
+  target: { x: 0, y: 0 },
+  objects:   [],
+  particles: [],
+  rings:     [],
+};
+
+// ============================================================
+//  天体精灵
+// ============================================================
+function makeCraters() {
+  const out = [];
+  const n = randInt(2, 5);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * TAU;
+    const d = Math.sqrt(Math.random()) * 0.62;
+    out.push({
+      x: Math.cos(a) * d,
+      y: Math.sin(a) * d,
+      r: rand(0.08, 0.2)
+    });
+  }
+  return out;
+}
+
+function makeSprite(r, hue, craters) {
+  const pad  = 3;
+  const size = Math.ceil((r + pad) * 2);
+  const c = document.createElement('canvas');
+  c.width = c.height = Math.max(2, Math.ceil(size * dpr));
+  const x = c.getContext('2d');
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cx = size / 2;
+
+  // 球体渐变
+  const g = x.createRadialGradient(
+    cx - r * 0.36, cx - r * 0.36, r * 0.04,
+    cx, cx, r * 1.02
+  );
+  g.addColorStop(0,    `hsl(${hue}, 92%, 82%)`);
+  g.addColorStop(0.42, `hsl(${hue}, 80%, 58%)`);
+  g.addColorStop(1,    `hsl(${hue}, 68%, 24%)`);
+  x.fillStyle = g;
+  x.beginPath();
+  x.arc(cx, cx, r, 0, TAU);
+  x.fill();
+
+  // 陨石坑
+  x.fillStyle = `hsla(${hue}, 55%, 13%, 0.30)`;
+  for (const cr of craters) {
+    x.beginPath();
+    x.arc(cx + cr.x * r, cx + cr.y * r, cr.r * r, 0, TAU);
+    x.fill();
+  }
+
+  // 高光弧
+  x.strokeStyle = `hsla(${hue}, 100%, 88%, 0.30)`;
+  x.lineWidth = Math.max(1, r * 0.075);
+  x.beginPath();
+  x.arc(cx, cx, r * 0.93, Math.PI * 1.08, Math.PI * 1.82);
+  x.stroke();
+
+  return { canvas: c, size };
+}
+
+// ============================================================
+//  生成天体
+// ============================================================
+function makeObject() {
+  const R = G.hole.r;
+  let r;
+  const roll = Math.random();
+
+  if (roll < 0.50) {
+    r = rand(3, Math.max(5, R * 0.85));
+  } else if (roll < 0.85) {
+    r = rand(R * 0.85, R * 1.6);
+  } else {
+    r = rand(R * 1.6, R * 2.6 + 18);
+  }
+  r = clamp(r, 3, 95);
+
+  // 位置：远离黑洞
+  let x = 0, y = 0;
+  for (let i = 0; i < 30; i++) {
+    x = rand(r + 4, Math.max(r + 5, W - r - 4));
+    y = rand(r + 4, Math.max(r + 5, H - r - 4));
+    if (Math.hypot(x - G.hole.x, y - G.hole.y) > G.hole.r + r + 110) break;
+  }
+
+  const spd = rand(6, 46);
+  const ang = Math.random() * TAU;
+  const hue = clamp(255 - (r / 62) * 225, 18, 255);
+  const craters = makeCraters();
+
+  return {
+    x, y, r,
+    vx: Math.cos(ang) * spd,
+    vy: Math.sin(ang) * spd,
+    rot: Math.random() * TAU,
+    spin: rand(-1.1, 1.1),
+    hue,
+    sprite: makeSprite(r, hue, craters),
+  };
+}
+
+function objectTargetCount() {
+  return clamp(Math.round(W * H / 23000), 22, 58);
+}
+
+function maintainObjects() {
+  const target = objectTargetCount();
+  let budget = 3;
+  while (G.objects.length < target && budget-- > 0) {
+    G.objects.push(makeObject());
+  }
+}
+
+// ============================================================
+//  特效
+// ============================================================
+function spawnBurst(x, y, hue, size) {
+  const n = clamp(Math.floor(8 + size * 0.9), 8, 30);
+  for (let i = 0; i < n; i++) {
+    const a  = Math.random() * TAU;
+    const sp = rand(70, 220 + size * 4);
+    const life = rand(0.35, 0.85);
+    G.particles.push({
+      x, y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp,
+      life, maxLife: life,
+      r: rand(0.9, 1.6 + size * 0.06),
+      hue: hue + rand(-35, 35),
+    });
+  }
+  G.rings.push({
+    x, y, r: size * 0.7, life: 0.45, maxLife: 0.45, hue
+  });
+}
+
+// ============================================================
+//  吞噬
+// ============================================================
+function eat(o) {
+  const gain = o.r * o.r;
+  G.hole.r = Math.sqrt(G.hole.r * G.hole.r + gain * 0.75);
+  G.hole.r = Math.min(G.hole.r, 160);
+
+  G.score += Math.round(gain / 8) + 1;
+  G.eaten++;
+  G.shake = Math.min(14, G.shake + o.r * 0.22);
+
+  spawnBurst(o.x, o.y, o.hue, o.r);
+  sfxEat(o.r);
+}
+
+// ============================================================
+//  输入
+// ============================================================
+function onPointer(x, y) {
+  G.target.x = x;
+  G.target.y = y;
+}
+canvas.addEventListener('pointermove', e => {
+  onPointer(e.clientX, e.clientY);
+}, { passive: true });
+canvas.addEventListener('pointerdown', e => {
+  initAudio();
+  onPointer(e.clientX, e.clientY);
+}, { passive: true });
+window.addEventListener('touchmove', e => {
+  if (G.mode === 'playing') e.preventDefault();
+}, { passive: false });
+
+// ============================================================
+//  更新
+// ============================================================
+function update(dt) {
+  // 黑洞始终跟随指针（菜单里也跟随，视觉上更活）
+  const k = 1 - Math.pow(0.0008, dt);
+  G.hole.x += (G.target.x - G.hole.x) * k;
+  G.hole.y += (G.target.y - G.hole.y) * k;
+
+  G.shake *= Math.pow(0.02, dt);
+
+  // 粒子始终更新（菜单也能看到余韵）
+  updateParticles(dt);
+
+  if (G.mode !== 'playing') return;
+
+  // 计时
+  G.time -= dt;
+  if (G.time <= 0) {
+    G.time = 0;
+    gameOver();
+    return;
+  }
+
+  maintainObjects();
+
+  const hole = G.hole;
+
+  for (let i = G.objects.length - 1; i >= 0; i--) {
+    const o = G.objects[i];
+    const dx = hole.x - o.x;
+    const dy = hole.y - o.y;
+    const d  = Math.sqrt(dx * dx + dy * dy) || 1;
+
+    // —— 引力 ——
+    const pullR = hole.r * 4.5 + 90;
+    if (d < pullR) {
+      const f = 1 - d / pullR;
+      const acc = f * f * 3000;
+      o.vx += (dx / d) * acc * dt;
+      o.vy += (dy / d) * acc * dt;
+    }
+
+    // —— 吞噬判定 ——
+    if (o.r < hole.r * 0.9 && d < hole.r * 0.9) {
+      eat(o);
+      G.objects.splice(i, 1);
+      continue;
+    }
+
+    // —— 运动 ——
+    o.x += o.vx * dt;
+    o.y += o.vy * dt;
+    o.rot += o.spin * dt;
+
+    // 阻尼
+    const damp = Math.pow(0.62, dt);
+    o.vx *= damp;
+    o.vy *= damp;
+
+    // 限速
+    const sp = Math.hypot(o.vx, o.vy);
+    if (sp > 1700) { o.vx = o.vx / sp * 1700; o.vy = o.vy / sp * 1700; }
+
+    // 边界反弹
+    if (o.x - o.r < 0)      { o.x = o.r;      o.vx = Math.abs(o.vx) * 0.85; }
+    if (o.x + o.r > W)      { o.x = W - o.r;  o.vx = -Math.abs(o.vx) * 0.85; }
+    if (o.y - o.r < 0)      { o.y = o.r;      o.vy = Math.abs(o.vy) * 0.85; }
+    if (o.y + o.r > H)      { o.y = H - o.r;  o.vy = -Math.abs(o.vy) * 0.85; }
+
+    // 别让它们彻底停住
+    if (Math.abs(o.vx) + Math.abs(o.vy) < 6) {
+      o.vx += rand(-18, 18);
+      o.vy += rand(-18, 18);
+    }
+  }
+}
+
+function updateParticles(dt) {
+  for (let i = G.particles.length - 1; i >= 0; i--) {
+    const p = G.particles[i];
+    p.life -= dt;
+    if (p.life <= 0) { G.particles.splice(i, 1); continue; }
+
+    // 被黑洞吸引
+    const dx = G.hole.x - p.x;
+    const dy = G.hole.y - p.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const pull = 1400 / Math.max(d, 40);
+    p.vx += (dx / d) * pull * dt * 6;
+    p.vy += (dy / d) * pull * dt * 6;
+
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= Math.pow(0.35, dt);
+    p.vy *= Math.pow(0.35, dt);
+  }
+
+  for (let i = G.rings.length - 1; i >= 0; i--) {
+    const r = G.rings[i];
+    r.life -= dt;
+    if (r.life <= 0) { G.rings.splice(i, 1); continue; }
+    r.r += (r.maxLife - r.life) * 260 * dt;
+  }
+}
+
+// ============================================================
+//  绘制
+// ============================================================
+function drawHole(now) {
+  const { x, y, r } = G.hole;
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  // 外发光
+  const glowR = r * 2.7;
+  const g = ctx.createRadialGradient(0, 0, r * 0.85, 0, 0, glowR);
+  g.addColorStop(0,    'rgba(255,175,70,0.34)');
+  g.addColorStop(0.32, 'rgba(255,95,175,0.16)');
+  g.addColorStop(0.66, 'rgba(105,70,255,0.07)');
+  g.addColorStop(1,    'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, glowR, 0, TAU);
+  ctx.fill();
+
+  // 吸积盘光弧
+  const t = now;
+  for (let i = 0; i < 3; i++) {
+    const rr = r * (1.12 + i * 0.1);
+    const start = t * (1.1 + i * 0.45) + i * 2.1;
+    const span  = Math.PI * (1.0 + i * 0.25);
+    ctx.beginPath();
+    ctx.arc(0, 0, rr, start, start + span);
+    ctx.strokeStyle = `hsla(${32 + i * 26}, 100%, ${64 + i * 4}%, ${0.5 - i * 0.13})`;
+    ctx.lineWidth = Math.max(1, 3.4 - i * 0.8);
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+
+  // 事件视界
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, TAU);
+  ctx.fillStyle = '#000';
+  ctx.fill();
+
+  // 视界边缘辉光
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, TAU);
+  ctx.strokeStyle = 'rgba(255,205,125,0.92)';
+  ctx.lineWidth = Math.max(1.2, r * 0.045);
+  ctx.shadowColor = 'rgba(255,160,60,0.95)';
+  ctx.shadowBlur = 22;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawObject(o) {
+  const s = o.sprite.size;
+  ctx.save();
+  ctx.translate(o.x, o.y);
+  ctx.rotate(o.rot);
+  ctx.drawImage(o.sprite.canvas, -s / 2, -s / 2, s, s);
+  ctx.restore();
+}
+
+function drawParticles() {
+  for (const p of G.particles) {
+    const a = p.life / p.maxLife;
+    ctx.globalAlpha = a * a;
+    ctx.fillStyle = `hsl(${p.hue}, 100%, ${58 + a * 32}%)`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r * (0.4 + a * 0.9), 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  for (const r of G.rings) {
+    const a = r.life / r.maxLife;
+    ctx.globalAlpha = a * 0.75;
+    ctx.strokeStyle = `hsl(${r.hue}, 100%, 72%)`;
+    ctx.lineWidth = 2.2 * a + 0.6;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, r.r, 0, TAU);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function render() {
+  const now = performance.now() / 1000;
+
+  // 背景
+  if (bgCanvas) ctx.drawImage(bgCanvas, 0, 0, W, H);
+
+  ctx.save();
+  if (G.shake > 0.4) {
+    ctx.translate(rand(-G.shake, G.shake), rand(-G.shake, G.shake));
+  }
+
+  // 星空
+  for (const s of stars) {
+    const tw = 0.62 + 0.38 * Math.sin(now * s.spd + s.phase);
+    ctx.globalAlpha = s.a * tw;
+    ctx.fillStyle = '#cfe0ff';
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // 天体
+  for (const o of G.objects) drawObject(o);
+
+  // 粒子
+  drawParticles();
+
+  // 黑洞
+  drawHole(now);
+
+  ctx.restore();
+}
+
+// ============================================================
+//  主循环
+// ============================================================
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min((now - lastT) / 1000, 0.05);
+  lastT = now;
+
+  update(dt);
+  render();
+  updateHUD();
+
+  requestAnimationFrame(loop);
+}
+
+let hudAccum = 0;
+function updateHUD() {
+  hudAccum += 1;
+  if (hudAccum % 2) return; // 隔帧更新 DOM
+
+  scoreEl.textContent = G.score;
+  sizeEl.textContent  = G.hole.r.toFixed(0);
+  timeEl.textContent  = G.time.toFixed(1);
+
+  const pct = G.time / G.maxTime;
+  timebarFill.style.width = (pct * 100) + '%';
+
+  const warn = G.time <= 10 && G.mode === 'playing';
+  timeEl.classList.toggle('warn', warn);
+  timebarFill.classList.toggle('warn', warn);
+}
+
+// ============================================================
+//  流程控制
+// ============================================================
+function showOverlay(html) {
+  panel.innerHTML = html;
+  overlay.classList.add('show');
+  const btn = panel.querySelector('button');
+  if (btn) {
+    btn.addEventListener('click', () => { initAudio(); startGame(); });
+  }
+}
+
+function hideOverlay() {
+  overlay.classList.remove('show');
+}
+
+function menuScreen() {
+  G.mode = 'menu';
+  hud.classList.remove('show');
+  timebar.classList.remove('show');
+  showOverlay(`
+    <h1>黑洞吞噬</h1>
+    <p class="sub">移动鼠标 · 控制黑洞 · 吞噬万物</p>
+    <div class="tips">
+      <div>⚡ 比你小的天体会被吸入并吞噬</div>
+      <div>🌍 靠近的天体会被引力拉扯加速</div>
+      <div>⏱️ 60 秒内，尽可能吞噬更多天体</div>
+    </div>
+    <button>开始吞噬</button>
+  `);
+}
+
+function startGame() {
+  G.mode   = 'playing';
+  G.time   = G.maxTime;
+  G.score  = 0;
+  G.eaten  = 0;
+  G.shake  = 0;
+  G.hole.r = 18;
+  G.hole.x = W / 2;
+  G.hole.y = H / 2;
+  G.target.x = W / 2;
+  G.target.y = H / 2;
+
+  G.objects.length   = 0;
+  G.particles.length = 0;
+  G.rings.length     = 0;
+
+  // 初始撒一批
+  for (let i = 0; i < 20; i++) G.objects.push(makeObject());
+
+  hideOverlay();
+  hud.classList.add('show');
+  timebar.classList.add('show');
+  lastT = performance.now();
+}
+
+function getRank(score) {
+  if (score >= 3000) return '🌌 宇宙级吞噬者';
+  if (score >= 1800) return '🕳️ 超级黑洞';
+  if (score >= 1000) return '💫 成熟的奇点';
+  if (score >= 500)  return '🌠 初生的黑洞';
+  if (score >= 200)  return '🪐 微小的引力源';
+  return '✨ 还只是一粒尘埃';
+}
+
+function gameOver() {
+  G.mode = 'over';
+  G.shake = 16;
+  sfxEnd();
+
+  hud.classList.remove('show');
+  timebar.classList.remove('show');
+
+  showOverlay(`
+    <h2>时间到！</h2>
+    <div class="result">
+      <div><span>分数</span><b>${G.score}</b></div>
+      <div><span>吞噬</span><b>${G.eaten}</b></div>
+      <div><span>半径</span><b>${G.hole.r.toFixed(0)}</b></div>
+    </div>
+    <p class="rank">${getRank(G.score)}</p>
+    <button>再来一局</button>
+  `);
+}
+
+// ============================================================
+//  启动
+// ============================================================
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+
+resize();
+G.hole.x = W / 2;
+G.hole.y = H / 2;
+G.target.x = W / 2;
+G.target.y = H / 2;
+
+menuScreen();
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>

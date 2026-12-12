@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3D 线框立方体 · 单文件</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#05060a;}
+  #bg{position:fixed;inset:0;pointer-events:none;
+      background:
+        radial-gradient(ellipse 60% 55% at 50% 46%, rgba(38,66,120,.42) 0%, rgba(12,17,30,0) 62%),
+        radial-gradient(ellipse 110% 110% at 50% 50%, #0a0d16 0%, #05060a 72%);}
+  #cv{position:fixed;inset:0;display:block;touch-action:none;cursor:grab;}
+  #cv.dragging{cursor:grabbing;}
+  #hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);
+    font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:#39445c;letter-spacing:.16em;white-space:nowrap;pointer-events:none;user-select:none;}
+  #panel{position:fixed;right:14px;bottom:14px;width:min(340px,calc(100vw - 28px));
+    padding:12px 14px 10px;border-radius:10px;background:rgba(11,14,22,.94);
+    border:1px solid #1e2536;box-shadow:0 16px 40px rgba(0,0,0,.6);
+    font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:#c7d2e5;display:none;z-index:20;}
+  #panel.show{display:block;}
+  #panel h3{margin:0 0 9px;font-size:11px;letter-spacing:.18em;color:#6c7c9a;font-weight:600;text-transform:uppercase;}
+  .row{display:flex;gap:8px;align-items:flex-start;margin:6px 0;}
+  .tag{flex:0 0 44px;font-weight:700;font-size:11px;letter-spacing:.06em;}
+  .pass{color:#37e0a0}
+  .fail{color:#ff5f6d}
+  .desc{color:#93a2bf;flex:1 1 auto;word-break:break-word;}
+  #summary{margin-top:10px;padding-top:9px;border-top:1px solid #1c2334;color:#eaf1ff;font-weight:700;letter-spacing:.1em;}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="cv"></canvas>
+<div id="hint">DRAG TO ORBIT · 松手有惯性</div>
+<div id="panel"></div>
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   1) 自实现 4x4 矩阵库（行主序，m[row*4+col]）
+   ===================================================================== */
+const M = {
+  identity(){
+    return new Float64Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+  },
+  mul(a, b){
+    const o = new Float64Array(16);
+    for (let r = 0; r < 4; r++){
+      const r0 = r * 4;
+      const a0 = a[r0], a1 = a[r0+1], a2 = a[r0+2], a3 = a[r0+3];
+      for (let c = 0; c < 4; c++){
+        o[r0+c] = a0*b[c] + a1*b[4+c] + a2*b[8+c] + a3*b[12+c];
+      }
+    }
+    return o;
+  },
+  rotationX(a){
+    const c = Math.cos(a), s = Math.sin(a);
+    return new Float64Array([
+      1,0,0,0,
+      0,c,-s,0,
+      0,s, c,0,
+      0,0,0,1
+    ]);
+  },
+  rotationY(a){
+    const c = Math.cos(a), s = Math.sin(a);
+    return new Float64Array([
+       c,0,s,0,
+       0,1,0,0,
+      -s,0,c,0,
+       0,0,0,1
+    ]);
+  },
+  translation(x, y, z){
+    return new Float64Array([
+      1,0,0,x,
+      0,1,0,y,
+      0,0,1,z,
+      0,0,0,1
+    ]);
+  },
+  /* 透视投影：w' = -z，符合"相机在原点朝 -z 看"的约定 */
+  perspective(fovy, aspect, near, far){
+    const f  = 1 / Math.tan(fovy / 2);
+    const nf = 1 / (near - far);
+    return new Float64Array([
+      f/aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (far+near)*nf, 2*far*near*nf,
+      0, 0, -1, 0
+    ]);
+  },
+  /* 齐次变换，返回 [x,y,z,w] */
+  transformPoint(m, x, y, z){
+    return [
+      m[0]*x + m[1]*y + m[2]*z + m[3],
+      m[4]*x + m[5]*y + m[6]*z + m[7],
+      m[8]*x + m[9]*y + m[10]*z + m[11],
+      m[12]*x + m[13]*y + m[14]*z + m[15]
+    ];
+  }
+};
+
+/* 4x4 行列式（按第一行余子式展开） */
+function det4(m){
+  const a=m[0], b=m[1], c=m[2], d=m[3];
+  const e=m[4], f=m[5], g=m[6], h=m[7];
+  const i=m[8], j=m[9], k=m[10], l=m[11];
+  const n=m[12], o=m[13], p=m[14], q=m[15];
+
+  const M11 = f*(k*q - l*p) - g*(j*q - l*o) + h*(j*p - k*o);
+  const M12 = e*(k*q - l*p) - g*(i*q - l*n) + h*(i*p - k*n);
+  const M13 = e*(j*q - l*o) - f*(i*q - l*n) + h*(i*o - j*n);
+  const M14 = e*(j*p - k*o) - f*(i*p - k*n) + g*(i*o - j*n);
+
+  return a*M11 - b*M12 + c*M13 - d*M14;
+}
+
+/* 判定"是不是纯旋转矩阵"：行列式必须为 1 */
+function isRotation(m){
+  return Math.abs(det4(m) - 1) < 1e-9;
+}
+
+/* =====================================================================
+   2) 场景常量
+   ===================================================================== */
+const FOV    = 55 * Math.PI / 180;
+const NEAR   = 0.1;
+const FAR    = 100;
+const CAM_Z  = -5.4;      // 立方体整体推到相机前方
+const HALF   = 1.15;      // 立方体半边长
+
+const VERTS = [
+  [-HALF,-HALF,-HALF], [ HALF,-HALF,-HALF], [ HALF, HALF,-HALF], [-HALF, HALF,-HALF],
+  [-HALF,-HALF, HALF], [ HALF,-HALF, HALF], [ HALF, HALF, HALF], [-HALF, HALF, HALF]
+];
+
+const EDGES = [
+  [0,1],[1,2],[2,3],[3,0],   // 后面
+  [4,5],[5,6],[6,7],[7,4],   // 前面
+  [0,4],[1,5],[2,6],[3,7]    // 连接
+];
+
+/* =====================================================================
+   3) 画布 / 高 DPI
+   ===================================================================== */
+const canvas = document.getElementById('cv');
+const ctx    = canvas.getContext('2d');
+
+let VW = 1, VH = 1, DPR = 2;
+
+function resize(){
+  DPR = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+  VW  = Math.max(1, window.innerWidth  || document.documentElement.clientWidth  || 1);
+  VH  = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+
+  const pw = Math.round(VW * DPR);
+  const ph = Math.round(VH * DPR);
+
+  if (canvas.width !== pw || canvas.height !== ph){
+    canvas.width  = pw;
+    canvas.height = ph;
+  }
+  canvas.style.width  = VW + 'px';
+  canvas.style.height = VH + 'px';
+
+  // 所有绘制都在 CSS 像素坐标系里进行，由变换矩阵放大到物理像素
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.lineCap  = 'round';
+  ctx.lineJoin = 'round';
+}
+
+/* =====================================================================
+   4) 状态 & 变换矩阵构建
+   ===================================================================== */
+let rotX = 0.55, rotY = 0.75;          // 当前角度
+const AUTO_X = 0.28, AUTO_Y = 0.52;    // 匀速自转角速度 rad/s
+let spinX = AUTO_X, spinY = AUTO_Y;    // 当前实际角速度
+
+function buildMatrixFor(rx, ry, aspect){
+  const safeAspect = Math.max(0.6, Math.min(aspect, 2.8));
+  const proj  = M.perspective(FOV, safeAspect, NEAR, FAR);
+  const trans = M.translation(0, 0, CAM_Z);
+  const rot   = M.mul(M.rotationY(ry), M.rotationX(rx));
+  return M.mul(proj, M.mul(trans, rot));
+}
+
+function buildMatrix(aspect){
+  return buildMatrixFor(rotX, rotY, aspect);
+}
+
+/* =====================================================================
+   5) 渲染：真实透视除法 + 按深度排序
+   ===================================================================== */
+function render(){
+  ctx.clearRect(0, 0, VW, VH);
+
+  const aspect = VW / VH;
+  const mat    = buildMatrix(aspect);
+
+  const scr = new Array(8);
+  let wMin =  Infinity;
+  let wMax = -Infinity;
+
+  for (let i = 0; i < 8; i++){
+    const v = VERTS[i];
+    const p = M.transformPoint(mat, v[0], v[1], v[2]);
+    const w = p[3];
+
+    // 真实透视除法
+    const iw = 1 / (Math.abs(w) < 1e-9 ? 1e-9 : w);
+    const nx = p[0] * iw;      // 归一化设备坐标
+    const ny = p[1] * iw;
+
+    scr[i] = {
+      x: (nx * 0.5 + 0.5) * VW,
+      y: (0.5 - ny * 0.5) * VH,
+      w: w
+    };
+    if (w < wMin) wMin = w;
+    if (w > wMax) wMax = w;
+  }
+
+  const span = Math.max(1e-6, wMax - wMin);
+
+  // 按平均深度排序：w 越大越远 → 先画远的
+  const list = [];
+  for (let i = 0; i < EDGES.length; i++){
+    const a = EDGES[i][0], b = EDGES[i][1];
+    list.push({ a: a, b: b, d: (scr[a].w + scr[b].w) * 0.5 });
+  }
+  list.sort(function(p, q){ return q.d - p.d; });
+
+  for (let i = 0; i < list.length; i++){
+    const e = list[i];
+    const t = (e.d - wMin) / span;        // 0 = 最近，1 = 最远
+
+    const alpha = 1.0 - 0.62 * t;
+    const cr = Math.round(200 + (96  - 200) * t);
+    const cg = Math.round(240 + (132 - 240) * t);
+    const cb = Math.round(255 + (226 - 255) * t);
+
+    ctx.strokeStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + alpha.toFixed(3) + ')';
+    ctx.lineWidth   = 1.35 + 0.95 * (1 - t);
+
+    const pa = scr[e.a], pb = scr[e.b];
+    ctx.beginPath();
+    ctx.moveTo(pa.x, pa.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.stroke();
+  }
+}
+
+/* =====================================================================
+   6) 物理更新（自转 + 惯性衰减）
+   ===================================================================== */
+const drag = { active: false, id: -1, x: 0, y: 0, lastT: 0 };
+const SENS = 0.006;
+const SPIN_MAX = 14;
+
+function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
+
+function updatePhysics(dt){
+  if (drag.active) return;           // 拖拽期间角度由指针直接控制
+
+  rotX += spinX * dt;
+  rotY += spinY * dt;
+
+  // 惯性衰减，缓慢回到匀速自转速度
+  const k = 1 - Math.exp(-2.4 * dt);
+  spinX += (AUTO_X - spinX) * k;
+  spinY += (AUTO_Y - spinY) * k;
+}
+
+/* =====================================================================
+   7) 指针交互
+   ===================================================================== */
+function onDown(e){
+  drag.active = true;
+  drag.id = e.pointerId;
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  drag.lastT = performance.now();
+  canvas.classList.add('dragging');
+  try { canvas.setPointerCapture(e.pointerId); } catch(_) {}
+  if (e.cancelable) e.preventDefault();
+}
+
+function onMove(e){
+  if (!drag.active || e.pointerId !== drag.id) return;
+
+  const dx = e.clientX - drag.x;
+  const dy = e.clientY - drag.y;
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+
+  const now = performance.now();
+  let dtm = (now - drag.lastT) / 1000;
+  drag.lastT = now;
+  dtm = clamp(dtm, 0.008, 0.05);
+
+  rotY += dx * SENS;
+  rotX += dy * SENS;
+
+  // 估算瞬时角速度（用于松手后的惯性）
+  const ivy = clamp((dx * SENS) / dtm, -SPIN_MAX, SPIN_MAX);
+  const ivx = clamp((dy * SENS) / dtm, -SPIN_MAX, SPIN_MAX);
+  spinY = spinY * 0.30 + ivy * 0.70;
+  spinX = spinX * 0.30 + ivx * 0.70;
+
+  if (e.cancelable) e.preventDefault();
+}
+
+function onUp(e){
+  if (!drag.active) return;
+  if (e && e.pointerId !== undefined && e.pointerId !== drag.id) return;
+  drag.active = false;
+  drag.id = -1;
+  canvas.classList.remove('dragging');
+  try { canvas.releasePointerCapture(e.pointerId); } catch(_) {}
+}
+
+canvas.addEventListener('pointerdown', onDown, { passive: false });
+canvas.addEventListener('pointermove', onMove, { passive: false });
+canvas.addEventListener('pointerup', onUp);
+canvas.addEventListener('pointercancel', onUp);
+window.addEventListener('blur', function(){ drag.active = false; canvas.classList.remove('dragging'); });
+
+/* =====================================================================
+   8) 主循环
+   ===================================================================== */
+let lastT = 0;
+
+function loop(t){
+  if (!lastT) lastT = t;
+  let dt = (t - lastT) / 1000;
+  lastT = t;
+  if (!isFinite(dt) || dt < 0) dt = 0;
+  dt = Math.min(dt, 0.05);
+
+  updatePhysics(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+/* =====================================================================
+   9) 自测（?test=1）
+   ===================================================================== */
+const TEST_MODE = new URLSearchParams(location.search).get('test') === '1';
+
+function runSelfTests(){
+  const results = [];
+
+  function push(name, fn){
+    let ok = false, note = '';
+    try {
+      const r = fn();
+      ok = (r === true);
+      if (!ok) note = '断言返回 ' + String(r);
+    } catch (err){
+      ok = false;
+      note = '异常: ' + (err && err.message ? err.message : String(err));
+    }
+    results.push({ name: name, ok: ok, note: note });
+  }
+
+  const aspect = VW / VH;
+
+  /* --- 1. 投影中心点投回屏幕中心 --- */
+  push('投影中心点投回屏幕中心', function(){
+    const mat = buildMatrixFor(0.63, 1.17, aspect);
+    const p = M.transformPoint(mat, 0, 0, 0);
+    const w = p[3];
+    if (!(w > 0)) return false;
+    const sx = (p[0] / w * 0.5 + 0.5) * VW;
+    const sy = (0.5 - p[1] / w * 0.5) * VH;
+    return Math.abs(sx - VW / 2) < 1e-6 && Math.abs(sy - VH / 2) < 1e-6;
+  });
+
+  /* --- 2. 旋转矩阵行列式为 1 --- */
+  push('旋转矩阵行列式 = 1', function(){
+    const r = M.mul(M.rotationY(1.3), M.rotationX(0.7));
+    return Math.abs(det4(r) - 1) < 1e-9;
+  });
+
+  /* --- 3. 旋转 360° 后顶点回到原位 --- */
+  push('旋转 360° 后顶点回到原位', function(){
+    const src = [0.83, -0.41, 0.66];
+    const steps = 360;
+    const ang = (2 * Math.PI) / steps;
+    let p = src.slice();
+
+    for (let i = 0; i < steps; i++){
+      const q = M.transformPoint(M.rotationX(ang), p[0], p[1], p[2]);
+      p = [q[0], q[1], q[2]];
+    }
+    for (let i = 0; i < steps; i++){
+      const q = M.transformPoint(M.rotationY(ang), p[0], p[1], p[2]);
+      p = [q[0], q[1], q[2]];
+    }
+    const d = Math.hypot(p[0] - src[0], p[1] - src[1], p[2] - src[2]);
+    return d < 1e-9;
+  });
+
+  /* --- 4. 透视除法确实生效（近大远小） --- */
+  push('透视除法：更远的点投影更靠近中心', function(){
+    const mat = buildMatrixFor(0, 0, aspect);
+    const nearP = M.transformPoint(mat, 1, 0,  0);
+    const farP  = M.transformPoint(mat, 1, 0, -2);
+    if (!(nearP[3] > 0 && farP[3] > nearP[3])) return false;
+    const nx = Math.abs(nearP[0] / nearP[3]);
+    const fx = Math.abs(farP[0]  / farP[3]);
+    return fx < nx && nx > 0;
+  });
+
+  /* --- 5. 负向对照：故意写坏的矩阵必须被拒绝 --- */
+  push('负向对照：被写坏的矩阵必须被 isRotation 拒绝', function(){
+    const good = M.mul(M.rotationY(0.9), M.rotationX(0.4));
+    const bad  = Float64Array.from(good);
+    bad[0] *= 1.4;                    // 混入缩放，行列式不再是 1
+    const goodAccepted = isRotation(good) === true;
+    const badRejected  = isRotation(bad)  === false;
+    return goodAccepted && badRejected;
+  });
+
+  /* --- 渲染面板 --- */
+  const panel = document.getElementById('panel');
+  let passed = 0;
+  let html = '<h3>Self-test · ?test=1</h3>';
+
+  for (let i = 0; i < results.length; i++){
+    const r = results[i];
+    if (r.ok) passed++;
+    const cls = r.ok ? 'pass' : 'fail';
+    const label = r.ok ? 'PASS' : 'FAIL';
+    const extra = r.note ? (' — ' + r.note) : '';
+    html += '<div class="row">' +
+              '<span class="tag ' + cls + '">' + label + '</span>' +
+              '<span class="desc">' + r.name + extra + '</span>' +
+            '</div>';
+  }
+
+  html += '<div id="summary">' + passed + '/' + results.length + ' passed</div>';
+
+  panel.innerHTML = html;
+  panel.classList.add('show');
+
+  return { passed: passed, total: results.length, results: results };
+}
+
+/* =====================================================================
+   10) 启动
+   ===================================================================== */
+resize();
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', resize);
+
+requestAnimationFrame(loop);
+
+if (TEST_MODE){
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      runSelfTests();
+    });
+  });
+}
+
+/* 供外部调试 */
+window.__cube = {
+  M: M,
+  det4: det4,
+  isRotation: isRotation,
+  buildMatrixFor: buildMatrixFor,
+  runSelfTests: runSelfTests
+};
+
+})();
+</script>
+</body>
+</html>
