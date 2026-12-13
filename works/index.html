@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101417">
+<meta name="description" content="一些个人使用AI过程中做的潮酷小垃圾展示。网页、可视化、还有点实验性质的玩意儿。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2326c6f6' d='M16 1 20 12 31 16 20 20 16 31 12 20 1 16 12 12Z'/%3E%3C/svg%3E">
+<title>ZhaWu — 作品档案</title>
+<base target="_top">
+<style>
+  :root{
+    --version:"1.2 / 2026-12-14 / 黑白档案与蓝色章节号";
+    --paper:#101417;--ink:#f5f8fa;--muted:#bcc6ce;--line:#ccdae233;--signal:#26c6f6;--hover:#192229;
+    --sans:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    --mono:ui-monospace,Consolas,"Liberation Mono",monospace;
+    --page:min(88vw,71rem);--cap:clamp(28px,6vh,94px);--gap:1em;--half:.5em;--small:.25em;
+    --hair:1px;--rule:2px;--heading:clamp(28px,3.1vw,50px);--item:clamp(19px,1.6vw,28px);
+    --body:clamp(15px,1.09vw,22px);--fine:clamp(11px,.87vw,18px);--number:2.5em;--arrow:1.6em;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:var(--page);margin:auto;padding-block:var(--cap);background:var(--paper);color:var(--ink);font:var(--body)/1.7 var(--sans)}
+  a{color:inherit;text-decoration:none}a:focus-visible{outline:var(--rule) solid var(--ink);outline-offset:var(--small)}
+  header{padding-bottom:var(--gap);border-bottom:var(--rule) solid var(--ink)}
+  .eyebrow,footer{display:flex;align-items:center;justify-content:space-between;gap:var(--gap);font:700 var(--fine)/1.6 var(--mono);letter-spacing:.12em}
+  .eyebrow span:before{content:'//';color:var(--signal);margin-right:var(--gap)}
+  h1{margin:.75em 0 var(--small);font-size:var(--heading);font-weight:900;letter-spacing:-.04em;line-height:1.27}
+  p,.desc,.meta{color:var(--muted)}.back{white-space:nowrap;font:600 var(--body) var(--sans);letter-spacing:normal}.back:hover{text-decoration:underline}
+  .work{display:grid;grid-template-columns:var(--number) minmax(0,1fr) minmax(0,1.25fr) var(--arrow);align-items:center;gap:var(--gap);padding:1.25em var(--half);border-bottom:var(--hair) solid var(--line);transition:background .2s}
+  .work::after{content:'↗';font-size:var(--item)}.work:hover,.work:focus-visible{background:var(--hover)}
+  .meta{font:var(--fine)/1.6 var(--mono);letter-spacing:.06em}.index{font:var(--item)/1 Impact,"Arial Narrow",var(--sans);color:var(--muted)}.work:first-child .index,.work:hover .index,.work:hover:after,.back:hover{color:var(--signal)}
+  .title{font-size:var(--item);font-weight:800;letter-spacing:-.025em}.meta{display:block;margin-top:var(--small)}
+  footer{margin-top:var(--number)}
+  @media(max-width:760px){
+    .work{grid-template-columns:var(--arrow) 1fr var(--arrow);gap:var(--small) var(--half);padding-inline:0}
+    .desc{grid-column:2}.work::after{grid-column:3;grid-row:1/3}.eyebrow,footer{letter-spacing:.05em}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow"><span>ZHAWU / PORTFOLIO</span><a class="back" href="../index.html#start">← 返回开场</a></div>
+    <h1>一些个人使用AI过程中做的潮酷小垃圾展示</h1>
+    <p>网页、可视化、还有点实验性质的玩意儿。不定期更新。</p>
+  </header>
+  <main class="list">
+    <a class="work" href="../llm-index-2030/index.html">
+      <span class="index">01</span><span class="title">指数<span class="meta">THE LARGE MODEL YEARS / 2017—2030</span></span>
+      <span class="desc">用构成主义美学和可溯源的数据，记录大模型时代的变化。</span>
+    </a>
+    <a class="work" href="../rainy-night-shop/index.html">
+      <span class="index">02</span><span class="title">雨夜小卖部<span class="meta">2026 · DEEPSEEK EXPERIMENT · 3D</span></span>
+      <span class="desc">拖着镜头绕过街角的小卖部，看看雨棚下滴落的水和自行车。</span>
+    </a>
+    <a class="work" href="../lake-garden/index.html">
+      <span class="index">03</span><span class="title">湖中花园<span class="meta">2026 · DEEPSEEK EXPERIMENT · 3D</span></span>
+      <span class="desc">绕湖心小岛转一圈，看看亭子边的落花、睡莲和萤火虫。</span>
+    </a>
+    <a class="work" href="../black-hole-game/index.html">
+      <span class="index">04</span><span class="title">黑洞吞噬<span class="meta">2026 · DEEPSEEK EXPERIMENT · GAME</span></span>
+      <span class="desc">拖动黑洞，先吃掉比自己小的天体。给你 60 秒，能长到多大？</span>
+    </a>
+    <a class="work" href="../wireframe-cube/index.html">
+      <span class="index">05</span><span class="title">线框立方体<span class="meta">2026 · DEEPSEEK EXPERIMENT · INTERACTION</span></span>
+      <span class="desc">只有十二条边。拖一下，松开手，看它顺着惯性转回自己的节奏。</span>
+    </a>
+    <a class="work" href="../particle-emblem/index.html">
+      <span class="index">06</span><span class="title">粒子图形<span class="meta">INTERACTIVE TOY</span></span>
+      <span class="desc">让 Logo 变成星尘，在暗色幕布下躲开鼠标。</span>
+    </a>
+    <a class="work" href="../chen/index.html">
+      <span class="index">07</span><span class="title">辰·司辰<span class="meta">AI COMPANION CONCEPT</span></span>
+      <span class="desc">一个住在电脑里的她：概念巡演与记忆实验。</span>
+    </a>
+  </main>
+  <footer><span>© ZHAWU / 07</span><a class="back" href="../index.html#start">← 返回开场</a></footer>
+  <script>
+    if (window.parent !== window && location.protocol !== 'file:') {
+      document.querySelectorAll('.back').forEach(link => {
+        link.addEventListener('click', event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          window.parent.postMessage('zhawu:back',location.origin);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
