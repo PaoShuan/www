@@ -95,7 +95,7 @@
   .tool[aria-pressed=false] .on,.tool[aria-pressed=true] .off{display:none}
   .deck::before{content:"";position:absolute;inset:0;background:var(--film);pointer-events:none;opacity:1;transition:opacity var(--time)}
   .bar{z-index:1;text-shadow:var(--caption-shadow)}.tool{color:var(--soft-text);text-shadow:inherit}
-  .readout{position:absolute;inset:auto var(--gutter) var(--foot);align-items:flex-end;justify-content:space-between;pointer-events:none;text-shadow:var(--deck-shadow)}
+  .readout{position:absolute;inset:auto var(--gutter) calc(var(--foot) + var(--track-button) + var(--line-gap)*1.3);align-items:flex-end;justify-content:space-between;pointer-events:none;text-shadow:var(--deck-shadow)}
   .copy{width:var(--copy-width);line-height:1.25}.meter{gap:.72em;font:var(--label)/1 var(--mono);color:var(--muted);letter-spacing:.06em}
   .meter strong{color:var(--signal);font:var(--count)/1 var(--font-face)}
   .meter i{height:var(--hair);width:2.6em;background:var(--bracket)}
@@ -109,7 +109,11 @@
   .instrument::after{content:"";position:absolute;inset:0;background:var(--lens);opacity:.5}
   .trace{position:absolute;width:100%;height:100%;inset:0}
   .channel{position:absolute;top:4%;left:6%;right:6%;justify-content:space-between;font:600 1em var(--mono);letter-spacing:.13em;text-shadow:var(--glimmer)}
-  .browse{position:absolute;bottom:var(--foot);right:var(--gutter);gap:var(--station-gap);white-space:nowrap;font:var(--hint)/1 var(--mono);color:var(--muted);text-shadow:var(--deck-shadow)}
+  .browse{position:absolute;inset:auto var(--gutter) var(--foot);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"return route tools";align-items:center;gap:var(--station-gap);white-space:nowrap;font:var(--hint)/1 var(--mono);color:var(--muted);text-shadow:var(--deck-shadow)}
+  .route-controls{grid-area:route;display:flex;align-items:center;gap:var(--station-gap)}
+  .route-return{grid-area:return;justify-self:start;gap:.55em}
+  .route-tools{grid-area:tools;display:flex;justify-self:end;align-items:center;gap:var(--station-gap)}
+  .control-tray{display:flex;align-items:center;gap:var(--station-gap)}
   .stops{display:flex;gap:var(--station-gap)}
   .browse button{position:relative;display:grid;place-items:center;width:var(--track-button);height:var(--track-button);color:var(--white);text-shadow:inherit}
   .stops button{color:var(--soft-text);letter-spacing:.06em}
@@ -117,6 +121,10 @@
   .stops button[aria-current=true]{color:var(--glint);font-weight:800}
   .stops button[aria-current=true]::after{height:var(--rule);background:var(--beam);box-shadow:var(--scope-glow)}
   .browse svg{width:1.85em}.browse #next svg{transform:rotate(180deg)}
+  .control-tray button{border:var(--hair) solid #d5eaff24;background:#03091285}
+  .control-tray button[aria-pressed=true],.route-tools #list[aria-expanded=true]{color:var(--glint);border-color:#88defa77}
+  .replay-hint{font:var(--caption)/1.4 var(--mono);letter-spacing:.1em;color:var(--muted);text-align:right}
+  .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .wheel{position:absolute;inset:0;cursor:grab;touch-action:none;z-index:-1}.wheel:active{cursor:grabbing}
   .wheel:focus-visible{outline:0}
   .wheel:focus-visible+.browse .stops button[aria-current=true]{outline:var(--hair) solid var(--beam)}
@@ -130,10 +138,10 @@
   @media(max-aspect-ratio:6/5),(max-width:760px){
     .deck{--gutter:var(--pocket-edge);--foot:var(--pocket-foot);--margin:var(--rim);--chapter-size:var(--small-name);--chapter-font:var(--pocket-copy);--action:var(--small-btn);--track-button:min(9.35vw,54px);--station-gap:0px}
     .deck::before{background:var(--compact-shade)}
-    .station-id span,.tool.text svg{display:none}.tools{gap:0}.tool.text{font-size:var(--copy)}
-    .readout{bottom:calc(var(--foot) + var(--track-button) + var(--line-gap)*1.35)}.copy{width:100%}
+    .station-id span{display:none}
+    .readout{bottom:calc(var(--foot) + var(--track-button)*2 + var(--line-gap)*2.2)}.copy{width:100%}
     .english{font-size:var(--fine);letter-spacing:.06em}.description{line-height:1.58;max-width:26em}
-    .open{gap:2em}.browse{left:var(--gutter);justify-content:space-between}.stops{flex:1;justify-content:space-around}
+    .open{gap:2em}.browse{inset:auto var(--gutter) var(--foot);grid-template-columns:1fr auto 1fr;grid-template-areas:"previous stops next" "return tools tools";row-gap:2px}.route-controls{display:contents}.route-controls #prev{grid-area:previous}.route-controls .stops{grid-area:stops}.route-controls #next{grid-area:next}.route-return{font-size:var(--fine)}.route-return svg{width:1.45em}.route-return .route-label{display:none}.route-tools{gap:0}.route-tools .tool{width:var(--track-button);min-width:var(--track-button);height:var(--track-button)}.stops{width:100%;justify-content:space-around}.replay-hint{display:none}
     .instrument{position:absolute;right:0;bottom:0;margin:0;width:min(36vw,245px)}
     .description{width:56%}.channel{font-size:.83em}
   }
@@ -141,8 +149,8 @@
     .deck{--foot:var(--bottom-height);--chapter-size:var(--short-name);--action:var(--small-btn);--margin:1.5svh;--button:var(--short-control);--track-button:min(4.2vw,34px);--line-gap:2svh;--dock-width:32svh;--gutter:4vw}
     .station-id span,.meter i,.meter span,.description{display:none}.meter strong{font-size:1.4em}
     .tool,.tool.text,.browse{font-size:var(--fine)}.channel{font-size:.78em}.open{font-size:var(--hint);margin-top:var(--line-gap)}
-    .readout{bottom:var(--foot)}.instrument{position:relative;width:var(--dock-width);margin-bottom:calc(var(--track-button) + var(--line-gap))}
-    .browse{left:auto}.copy{width:60%}
+    .readout{bottom:calc(var(--foot) + var(--track-button)*2 + var(--line-gap)*2.2)}.instrument{position:relative;width:var(--dock-width);margin-bottom:calc(var(--track-button) + var(--line-gap))}
+    .browse{inset:auto var(--gutter) var(--foot);grid-template-columns:1fr auto 1fr;grid-template-areas:"previous stops next" "return tools tools"}.copy{width:60%}
   }
   @media(max-height:440px) and (min-aspect-ratio:6/5){
     .english{display:none}.readout{top:34%}
@@ -156,13 +164,6 @@
     <canvas class="mechanism" aria-hidden="true"></canvas>
     <div class="bar">
       <div class="station-id"><svg viewBox="0 0 65 46" aria-hidden="true"><path d="M8 9h41L17 37H4l25-21H0zm29 21h26l-8 7H29z"/><path class="star" d="m53 0 2 10 10 2-10 2-2 10-2-10-10-2 10-2z"/></svg><span><strong>ZHAWU</strong>PORTFOLIO</span></div>
-      <nav class="tools" aria-label="作品库工具">
-        <a class="tool text" id="back" href="../index.html#start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3 12l7 7M3 12h18"/></svg>返回星环</a>
-        <button class="tool text" id="list" type="button" aria-controls="directory" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h3m3 0h12M3 12h3m3 0h12M3 19h3m3 0h12"/></svg>全部作品</button>
-        <button class="tool" type="button" id="view" title="隐藏界面，轻点画面恢复 (H)" aria-label="隐藏界面" aria-keyshortcuts="H" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.6"/></svg></button>
-        <button class="tool" type="button" id="pause" aria-pressed="false" aria-label="暂停预览"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M8 4v16M16 4v16" stroke-width="3"/><path class="on" d="M6 3v18l14-9z"/></svg></button>
-        <button class="tool" type="button" id="full" aria-pressed="false" aria-label="全屏展示"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><path class="on" d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6"/></svg></button>
-      </nav>
     </div>
     <div class="readout">
       <div class="copy">
@@ -179,9 +180,20 @@
     </div>
     <div class="wheel" role="slider" tabindex="0" aria-label="沿航道切换作品，按 H 隐藏或恢复界面" aria-valuemin="1" aria-valuenow="1"></div>
     <div class="browse">
-      <button type="button" id="prev" aria-label="上一个作品"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M10 3 3 10l7 7M3 10h22"/></svg></button>
-      <div class="stops" role="group" aria-label="航道停靠点"></div>
-      <button type="button" id="next" aria-label="下一个作品"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M10 3 3 10l7 7M3 10h22"/></svg></button>
+      <a class="tool route-return" id="back" href="../index.html#start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3 12l7 7M3 12h18"/></svg><span class="route-label">返回星环</span></a>
+      <div class="route-controls">
+        <button type="button" id="prev" aria-label="上一个作品"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M10 3 3 10l7 7M3 10h22"/></svg></button>
+        <div class="stops" role="group" aria-label="航道停靠点"></div>
+        <button type="button" id="next" aria-label="下一个作品"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M10 3 3 10l7 7M3 10h22"/></svg></button>
+      </div>
+      <div class="route-tools">
+        <button class="tool" type="button" id="list" title="全部作品" aria-controls="directory" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h3m3 0h12M3 12h3m3 0h12M3 19h3m3 0h12"/></svg><span class="visually-hidden">全部作品</span></button>
+        <nav class="control-tray" aria-label="作品控制">
+        <button class="tool" type="button" id="view" title="隐藏界面，轻点画面恢复" aria-label="隐藏界面" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.6"/></svg></button>
+        <button class="tool" type="button" id="pause" title="暂停预览" aria-pressed="false" aria-label="暂停预览"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M8 4v16M16 4v16" stroke-width="3"/><path class="on" d="M6 3v18l14-9z"/></svg></button>
+        <button class="tool" type="button" id="full" title="全屏展示" aria-pressed="false" aria-label="全屏展示"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><path class="on" d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6"/></svg></button>
+        </nav>
+      </div>
     </div>
   </section>
   <div id="directory">
@@ -222,6 +234,7 @@
   </main>
   <footer><span>© ZHAWU / 07</span><a class="back" href="../index.html#start">← 返回开场</a></footer>
   </div>
+  <script src="loading.js"></script>
   <script src="instrument.js"></script>
   <script src="passage.js"></script>
   <script src="horizon.js"></script>

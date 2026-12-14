@@ -82,14 +82,17 @@
   .gate.still .station,.gate.still .fallback-rotor,.gate.still .fallback-near{animation-play-state:paused}
   @keyframes flip{to{transform:rotateX(360deg)}}
   @keyframes near-side{50%{transform:scaleY(-1)}}
-  .top,.bottom{position:absolute;left:var(--edge);right:var(--edge);display:flex;align-items:center;justify-content:space-between;color:var(--soft);text-shadow:var(--shade-text)}
-  .top{top:var(--cap);z-index:1}.bottom{bottom:var(--cap);border-top:var(--hair) solid var(--rail);padding-top:var(--deck)}
+  .top,.bottom{position:absolute;left:var(--edge);right:var(--edge);display:flex;align-items:center;color:var(--soft);text-shadow:var(--shade-text)}
+  .top{top:var(--cap);z-index:1;justify-content:flex-start}.bottom{bottom:var(--cap);display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:var(--gap);justify-content:initial;border-top:var(--hair) solid var(--rail);padding-top:var(--deck)}
   .logo{width:var(--mark);color:var(--bright)}.logo .spark{fill:var(--signal)}
   .top-note{margin-left:var(--gap);margin-right:auto;font:var(--fine)/1.55 var(--mono);letter-spacing:.15em;color:var(--soft)}
   .top-note b{display:block;letter-spacing:.22em;color:var(--bright)}
-  .tools{position:relative;display:flex;align-items:center;gap:var(--half);margin-right:calc(var(--tool)*-.24)}
-  .tools::before{content:"";position:absolute;inset:-110% -45%;background:var(--tool-screen);pointer-events:none;z-index:-1}
-  .logo,.tools svg{filter:drop-shadow(var(--shade-text))}
+  .stage-controls{display:flex;align-items:center;gap:var(--half)}
+  .stage-controls .tool{width:var(--tool);height:var(--tool);display:grid;place-items:center;color:var(--soft)}
+  .stage-controls .tool:hover{color:var(--teal)}
+  .top .stage-controls{display:none}
+  .bottom-actions{display:flex;align-items:center;gap:var(--gap2)}
+  .logo,.stage-controls svg{filter:drop-shadow(var(--shade-text))}
   .tool,.dialog-close{display:grid;place-items:center;width:var(--tool);height:var(--tool);color:var(--soft);transition:color .2s,transform .2s}
   .tool:hover,.dialog-close:hover{color:var(--teal);transform:scale(1.09)}.tool[hidden]{display:none}
   .tool svg,.dialog-close svg{width:var(--icon);height:var(--icon)}
@@ -109,13 +112,12 @@
   .choice span{white-space:nowrap;letter-spacing:.08em}.choice small{font:var(--tick) var(--display);letter-spacing:.035em}
   .choice svg{justify-self:center;width:.85em;transition:transform .24s}.choice.active{color:var(--black);font-weight:850}
   .choice.active:after{transform:scaleX(1)}.choice.active:before{color:var(--signal)}.choice.active svg{transform:translateX(.15em)}
-  .feature,.keys,.keys span{display:flex;align-items:center}
+  .feature{display:flex;align-items:center}
   .feature{gap:var(--gap);font-size:var(--body);transition:color .2s}.feature svg{width:2.48em;color:var(--signal)}
   .feature small{display:block;font:var(--fine)/1.8 var(--mono);letter-spacing:.16em;color:var(--signal)}
   .feature b{font-weight:500;letter-spacing:.06em}.feature:hover{color:var(--teal)}
-  .keys{gap:var(--gap2);font-size:var(--keys);letter-spacing:.12em}.keys span{gap:.66em}
-  kbd{display:inline-grid;place-items:center;height:1.72em;min-width:1.78em;padding-inline:.36em;border:var(--hair) solid var(--line);font:inherit;letter-spacing:normal;border-radius:var(--stroke)}
-  kbd+kbd{margin-left:-.35em}
+  .replay-hint{font:var(--fine)/1.4 var(--mono);letter-spacing:.1em;color:var(--mist);text-align:right}
+  .bottom .replay-hint{pointer-events:none}
   .console,.top,.bottom{transition:opacity .32s}
   .entering :is(.console,.top,.bottom),.entering.gate::before{opacity:0}
   .gate:focus-within .console *,.gate.still .console *{animation:none}
@@ -134,12 +136,13 @@
     .gate::before{background:linear-gradient(to bottom,var(--shade-edge) 0%,var(--shade) 6%,var(--shade-fade) 15%,var(--shade-fade) 46%,var(--shade) 58%,var(--shade-fade) 85%)}
     .console{left:50%;top:73.5%;width:var(--phone-word)}.choices{margin-top:7%}.edition{font-size:var(--keys);margin-top:4%}
     .choice{height:var(--phone-row);font-size:var(--phone-menu)}.station{width:100%;height:58%;top:0}.bottom{border:none;padding:0}
-    .top{top:var(--edge)}.bottom{bottom:var(--edge);justify-content:center}.keys,.top-note,.feature small{display:none}
-    .feature svg{width:1.8em}.feature{font-size:var(--keys)}
+    .top{top:var(--edge)}.bottom{bottom:var(--edge);grid-template-columns:minmax(0,1fr) auto}.top-note,.feature small,.replay-hint{display:none}
+    .stage-controls{gap:0}.stage-controls .tool{width:var(--tool);height:var(--tool)}.feature svg{width:1.8em}.feature{font-size:var(--keys)}
+    .bottom-actions{grid-column:2;gap:0}
   }
   @media(max-height:540px) and (min-aspect-ratio:6/5){
     .top{top:var(--half)}.bottom{bottom:var(--gap);border:none;padding:0}.choice{font-size:var(--phone-menu);height:var(--phone-row)}
-    .choices{margin-top:8%}.keys,.feature small,.top-note{display:none}.console{top:53%}.edition{font-size:var(--fine)}
+    .choices{margin-top:8%}.feature small,.top-note{display:none}.console{top:53%}.edition{font-size:var(--fine)}
     .feature{font-size:var(--keys)}.feature svg{width:1.7em}
   }
   @media(max-width:740px) and (min-aspect-ratio:6/5){.console{width:35vw;left:77%}.choice small,.edition:after{display:none}.choice svg{grid-column:4}}
@@ -197,17 +200,6 @@
     <header class="top">
       <svg class="logo" viewBox="0 0 65 46" aria-hidden="true"><path d="M8 9h41L17 37H4l25-21H0zm29 21h26l-8 7H29z"/><path class="spark" d="m53 0 2 10 10 2-10 2-2 10-2-10-10-2 10-2z"/></svg>
       <div class="top-note"><b>PERSONAL</b>ARCHIVE / 26</div>
-      <div class="tools">
-        <button class="tool" id="motion" type="button" aria-label="暂停动画" aria-pressed="false" title="暂停动画">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="motion-pause" d="M6 4h3v16H6zm9 0h3v16h-3z"/><path class="motion-play" d="m6 3 15 9-15 9z"/></svg>
-        </button>
-        <button class="tool" id="sound" type="button" aria-label="开启提示音" aria-pressed="false" title="开启提示音">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><g fill="none" stroke="currentColor" stroke-width="1.8"><path class="sound-off" d="m16 9 6 6m0-6-6 6"/><path class="sound-on" d="M15 8q5 4 0 8m3-11q8 7 0 14"/></g></svg>
-        </button>
-        <button class="tool" id="fullscreen" type="button" aria-label="全屏展示" aria-pressed="false" title="全屏展示">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path class="sound-off" d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/><path class="sound-on" d="M9 3V9H3M21 9H15V3M3 15H9V21M15 21V15H21"/></g></svg>
-        </button>
-      </div>
     </header>
     <div class="prologue">
       <strong>双击任意位置重构</strong>
@@ -231,7 +223,14 @@
         <svg viewBox="0 0 44 44" aria-hidden="true"><g fill="none" stroke="currentColor"><path d="M1 12V1H12M32 1H43V12M1 32V43H12M32 43H43V32"/><path d="M7 33 16 24 23 28 36 11M26 11H36V21" stroke-width="2"/></g></svg>
         <span><small>精选作品　/　01</small><b>指数 · 大语言模型 2017—2030 ↗</b></span>
       </a>
-      <div class="keys" aria-hidden="true"><span class="replay-hint">双击星环可解体</span><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 确认</span></div>
+      <div class="bottom-actions">
+        <span class="replay-hint" aria-hidden="true">Enter 重构 · ↑↓ 选择</span>
+        <div class="stage-controls" aria-label="星环控制">
+          <button class="tool" id="motion" type="button" aria-label="暂停动画" aria-pressed="false" title="暂停动画"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="motion-pause" d="M6 4h3v16H6zm9 0h3v16h-3z"/><path class="motion-play" d="m6 3 15 9-15 9z"/></svg></button>
+          <button class="tool" id="sound" type="button" aria-label="开启提示音" aria-pressed="false" title="开启提示音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2z"/><g fill="none" stroke="currentColor" stroke-width="1.8"><path class="sound-off" d="m16 9 6 6m0-6-6 6"/><path class="sound-on" d="M15 8q5 4 0 8m3-11q8 7 0 14"/></g></svg></button>
+          <button class="tool" id="fullscreen" type="button" aria-label="全屏展示" aria-pressed="false" title="全屏展示"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path class="sound-off" d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/><path class="sound-on" d="M9 3V9H3M21 9H15V3M3 15H9V21M15 21V15H21"/></g></svg></button>
+        </div>
+      </div>
     </footer>
   </section>
 
@@ -250,6 +249,7 @@
     <p>至于里面装的是什么？还是那堆潮酷小垃圾。</p>
   </dialog>
 
+<script src="works/loading.js"></script>
 <script src="works/passage.js"></script>
 <script>
 (() => {
@@ -346,6 +346,7 @@
   function enter() {
     if (entering || catalogue) return;
     if (paused && reduced.matches) setPaused(false);
+    if(!sceneReady)window.siteLoading?.begin('正在预热三维航道','progress');
     tone(392, .64); tone(784, .43);
     if (!location.hash) history.replaceState(history.state,'','#start');
     history.pushState({fromGate:true,slot:lastSlot},'','#works');
@@ -376,14 +377,16 @@
     };
   });
   let catalogue, readyTimer, flight=0, docked=false, lastSlot=history.state?.slot || 0;
-  let closeView,cachedScene;
+  let closeView,cachedScene,sceneReady=false;
   function prepareScene() {
     if (!renderer || location.protocol==='file:') return null;
     return cachedScene ??= createPassage(glCanvas,{linked:true}).then(async scene=>{
       await scene?.warm();
+      sceneReady=Boolean(scene);
       return scene;
     }).catch(error=>{
       console.warn('近景预热失败',error);
+      sceneReady=false;
       return null;
     });
   }
@@ -426,6 +429,7 @@
       sendDeck('read');
       catalogue.focus({preventScroll:true});
       document.title='ZhaWu — 作品档案';
+      window.siteLoading?.end();
     }
   }
   function syncPage(event) {
@@ -478,6 +482,15 @@
     }
     if (type==='horizon:pause') setPaused(Boolean(event.data.paused));
     if (type==='horizon:fullscreen') fullscreen.click();
+    if (type==='horizon:navigate' && typeof event.data.href==='string') {
+      try{
+        const destination=new URL(event.data.href,location.href);
+        if(destination.origin===location.origin){
+          window.siteLoading?.begin('正在接驳作品','full');
+          setTimeout(()=>location.assign(destination.href),700);
+        }
+      }catch{}
+    }
   });
   document.addEventListener('fullscreenchange',()=>sendDeck('fullscreen'));
   document.addEventListener('keydown', event => {
@@ -1001,7 +1014,7 @@
     refresh();
   }
   glCanvas.addEventListener('webglcontextlost', event => {
-    event.preventDefault(); renderer = cachedScene = null; gate.classList.remove('webgl-ready'); showStage('menu'); refresh();
+    event.preventDefault(); renderer = cachedScene = null; sceneReady=false; gate.classList.remove('webgl-ready'); showStage('menu'); refresh();
   });
   glCanvas.addEventListener('webglcontextrestored',initialize);
   motion.onclick = () => setPaused(!paused);

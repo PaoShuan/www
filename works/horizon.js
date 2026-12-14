@@ -22,7 +22,7 @@
   let active=-1,position=0,target=0,settle=1,clock=0;
   let reading=!embedded,paused=reduced.matches,expanded=false,drag,animation,lastFrame,lastTrace;
   let scrollAmount=0,lastScroll=0,lastStep=0;
-  let journey,quiet=false,velocity=0,idleTime=0;
+  let journey,quiet=false,velocity=0,idleTime=0,pendingDestination='';
   const stops=works.map((work,index)=>{
     const stop=document.createElement('button');
     stop.type='button';
@@ -61,7 +61,12 @@
   deck.addEventListener('pointerleave',()=>{lookX=lookY=0;});
 
   function send(action) {
-    if (embedded) parent.postMessage({type:'horizon:'+action,slot:active,paused},origin);
+    if (embedded) parent.postMessage({type:'horizon:'+action,slot:active,paused,href:pendingDestination},origin);
+  }
+  function resolveDestination(){
+    if(!pendingDestination)return;
+    send('navigate');
+    pendingDestination='';
   }
   function display(slot) {
     if (active===slot) return;
@@ -127,6 +132,7 @@
     position=journey.from+distance*fraction*fraction*(3-2*fraction)+journey.speed*journey.duration*fraction*rest*rest;
     velocity=6*distance*fraction*rest/journey.duration+journey.speed*rest*(1-3*fraction);
     if(fraction===1){position=target;velocity=0;journey=null;}
+    if(!journey)resolveDestination();
   }
   function tick(now) {
     animation=0;
@@ -204,7 +210,16 @@
     event.preventDefault();send('back');
   }
   back.onclick=exit;
-  list.onclick=()=>showDirectory(true);
+  open.addEventListener('click',event=>{
+    if(!embedded || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+    event.preventDefault();
+    pendingDestination=open.href;
+    if(quiet)hideUI(false);
+    if(expanded)showDirectory(false);
+    if(paused || reduced.matches || !scene){journey=null;position=target;}
+    if(!journey)resolveDestination();
+  });
+  list.onclick=()=>showDirectory(!expanded);
   directory.querySelectorAll('.back').forEach(link=>{
     link.textContent='← 返回航道';
     link.onclick=event=>{ event.preventDefault();showDirectory(false); };
@@ -223,6 +238,7 @@
     paused=!paused;
     syncTools(full.getAttribute('aria-pressed')==='true');
     if (paused) choose(Math.round(target),true);
+    if (paused) resolveDestination();
     send('pause');resume();
   };
   full.hidden=!document.fullscreenEnabled;
@@ -296,6 +312,7 @@
     } else if (type==='leave') {
       reading=false;deck.classList.add('waiting');
       if (expanded) showDirectory(false);
+      if (quiet) hideUI(false);
     }
     syncTools(isFull);
   });
