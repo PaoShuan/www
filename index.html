@@ -345,6 +345,7 @@
   }
   function enter() {
     if (entering || catalogue) return;
+    if (paused && reduced.matches) setPaused(false);
     tone(392, .64); tone(784, .43);
     if (!location.hash) history.replaceState(history.state,'','#start');
     history.pushState({fromGate:true,slot:lastSlot},'','#works');
@@ -411,7 +412,7 @@
   }
   function fly(elapsed) {
     const inward=location.hash==='#works';
-    const distance=paused || reduced.matches || !renderer ? 1 : elapsed/(inward ? 1.78 : 1.32);
+    const distance=paused || !renderer ? 1 : elapsed/(inward ? 1.78 : 1.32);
     flight=Math.max(0,Math.min(1,flight+(inward ? distance : -distance)));
     const blend=ease(Math.max(0,Math.min(1,(flight-.76)/.22)));
     catalogue.style.opacity=blend;
@@ -438,7 +439,9 @@
       catalogue.src = choices[0].href;
       catalogue.allow = 'fullscreen';
       document.body.append(catalogue);
-      readyTimer=setTimeout(()=>location.replace(choices[0].href),6000);
+      readyTimer=setTimeout(()=>{
+        if (!entering && !docked) location.replace(choices[0].href);
+      },12000);
     } else if (catalogue) {
       if (flight===0) finishReturn();
       else {
@@ -528,7 +531,11 @@
         Math.hypot(event.clientX-lastTap.clientX,event.clientY-lastTap.clientY) < (event.pointerType === 'touch' ? 34 : 14)) {
       lastTap = null;
       if (stage === 'drift') assemble();
-      else if (stage === 'menu' && !paused && !reduced.matches && onRing(event)) showStage('releasing');
+      else if (stage === 'menu' && onRing(event)) {
+        if(paused && reduced.matches) setPaused(false);
+        showStage('releasing');
+        refresh();
+      }
     } else lastTap = event;
   };
   gate.onpointercancel = () => { press = lastTap = cursor = null; };
