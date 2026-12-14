@@ -407,6 +407,7 @@
     catalogue?.remove(); catalogue=null; entering=docked=false;
     gate.inert=false;
     gate.classList.remove('entering');
+    gate.style.opacity='';
     document.title=standaloneTitle;
     choices[0].focus({preventScroll:true});
   }
@@ -414,12 +415,14 @@
     const inward=location.hash==='#works';
     const distance=paused || !renderer ? 1 : elapsed/(inward ? 1.78 : 1.32);
     flight=Math.max(0,Math.min(1,flight+(inward ? distance : -distance)));
-    const blend=ease(Math.max(0,Math.min(1,(flight-.76)/.22)));
+    const blend=ease(Math.max(0,Math.min(1,(flight-.4)/.36)));
     catalogue.style.opacity=blend;
+    gate.style.opacity=String(1-ease(Math.max(0,Math.min(1,(flight-.28)/.44))));
     if (!inward && !flight) return finishReturn();
     if (inward && flight===1) {
       entering=false; docked=true;
       catalogue.inert=false;
+      gate.style.opacity='';
       sendDeck('read');
       catalogue.focus({preventScroll:true});
       document.title='ZhaWu — 作品档案';
