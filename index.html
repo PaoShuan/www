@@ -15,7 +15,11 @@
     --paper:#ece6d8;--paper-ink:#111719;--paper-muted:#626b68;
     --sans:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
     --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
-    --version:"1.2 / 2026-12-14 / 星环景深与观察站导航";
+    --version:"1.4 / 2026-12-14 / 外环停靠";
+    --cue-size:clamp(18px,1.5vw,34px);--cue-base:clamp(24px,7svh,105px);
+    --cue-track:.16em;--cue-span:clamp(32px,5vw,100px);--cue-dim:#b7c2cd;
+    --cue-shade:0 1px 8px var(--space),0 0 1.2em var(--space);--twilight:#101822;
+    --tool-screen:radial-gradient(ellipse at center,var(--shade-edge) 0%,var(--shade) 37%,transparent 72%);
     --signal:#26c6f6;--black:#101518;--rail:#d9edff40;--ghost:#0007;
     --display:Impact,"Arial Narrow",var(--sans);--tick:clamp(13px,1.22vw,26px);
     --section-size:clamp(32px,min(3.3vw,6vh),70px);--marker:.21em;--deck:clamp(12px,1.5vh,26px);
@@ -41,13 +45,37 @@
   :focus-visible{outline:var(--stroke) solid var(--teal);outline-offset:var(--quarter)}
 
   .gate{position:relative;isolation:isolate;height:100vh;height:100dvh;overflow:hidden;background:var(--space)}
-  .catalogue{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--paper);z-index:4}
+  .catalogue{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;background:transparent;z-index:4;transform-origin:50% 68%}
   .gate::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
     background:radial-gradient(ellipse 29% 17% at 6% 5%,var(--shade-edge) 12%,var(--shade-fade) 94%),
       radial-gradient(ellipse 40% 19% at 10% 96%,var(--shade-edge) 24%,var(--shade-fade) 96%),
       linear-gradient(to right,var(--shade-fade) 54%,var(--shade) 69%,var(--shade-fade) 100%)}
   .sky,.station,.station-gl{position:absolute;z-index:-1;inset:0;width:100%;height:100%;pointer-events:none}
   .webgl-ready .station{display:none}
+  .webgl-ready{user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+  .skip{position:absolute;z-index:2;top:var(--cap);left:50%;transform:translateX(-50%);background:var(--space);padding:var(--half) var(--gap)}
+  .skip:not(:focus-visible){clip-path:inset(100%);pointer-events:none}
+  .prologue{display:none;position:absolute;inset:0;pointer-events:none;align-items:center;justify-content:flex-end;flex-direction:column;
+    padding-bottom:calc(var(--cue-base) + env(safe-area-inset-bottom));background:linear-gradient(transparent 73%,var(--shade-edge));
+    text-shadow:var(--cue-shade);color:var(--bright);letter-spacing:var(--cue-track)}
+  .prologue strong{display:flex;align-items:center;gap:var(--gap);font-size:var(--cue-size);font-weight:600}
+  .prologue strong::before,.prologue strong::after{content:"";height:var(--hair);width:var(--cue-span);background:linear-gradient(to right,transparent,var(--cue-dim))}
+  .prologue strong::after{transform:rotate(180deg)}
+  .prologue small{margin-top:var(--gap);font-size:var(--keys);color:var(--cue-dim)}
+  .prologue small b{color:var(--signal);margin-inline:var(--gap)}
+  .gate[data-stage=drift] .prologue{display:flex;animation:arrive .55s both}
+  .webgl-ready{background:radial-gradient(ellipse at 46% 46%,var(--twilight),var(--space) 76%)}
+  .gate::before{transition:opacity .55s}
+  .gate:not(.webgl-ready) .replay-hint,.still .replay-hint{display:none}
+  @media(pointer:coarse){.prologue .keyboard-cue{display:none}}
+  .gate[data-stage=drift]::before,.gate[data-stage=assembling]::before,.gate[data-stage=releasing]::before{opacity:0}
+  .gate[data-stage]:not([data-stage=menu]) :is(.console,.bottom,.top-note){display:none}
+  .gate[data-stage=menu] .bottom{animation:arrive .5s backwards}
+  .gate[data-stage=menu] .wordmark{animation-duration:.57s;animation-delay:0s}
+  .gate[data-stage=menu] .edition{animation-delay:.08s;animation-duration:.48s}
+  .gate[data-stage=menu] .choice{animation-duration:.45s;animation-delay:.15s}
+  .gate[data-stage=menu] .choice:nth-child(2){animation-delay:.22s}
+  .gate[data-stage=menu] .choice:nth-child(3){animation-delay:.29s}
   .station{width:77%;height:100%;animation:float 10s ease-in-out infinite alternate;transform-origin:43% 52%}
   .fallback-rotor{transform-origin:0 0;animation:flip 7s linear infinite}
   .fallback-near{animation:near-side 7s steps(1) infinite}
@@ -59,7 +87,9 @@
   .logo{width:var(--mark);color:var(--bright)}.logo .spark{fill:var(--signal)}
   .top-note{margin-left:var(--gap);margin-right:auto;font:var(--fine)/1.55 var(--mono);letter-spacing:.15em;color:var(--soft)}
   .top-note b{display:block;letter-spacing:.22em;color:var(--bright)}
-  .tools{display:flex;align-items:center;gap:var(--half);margin-right:calc(var(--tool)*-.24)}
+  .tools{position:relative;display:flex;align-items:center;gap:var(--half);margin-right:calc(var(--tool)*-.24)}
+  .tools::before{content:"";position:absolute;inset:-110% -45%;background:var(--tool-screen);pointer-events:none;z-index:-1}
+  .logo,.tools svg{filter:drop-shadow(var(--shade-text))}
   .tool,.dialog-close{display:grid;place-items:center;width:var(--tool);height:var(--tool);color:var(--soft);transition:color .2s,transform .2s}
   .tool:hover,.dialog-close:hover{color:var(--teal);transform:scale(1.09)}.tool[hidden]{display:none}
   .tool svg,.dialog-close svg{width:var(--icon);height:var(--icon)}
@@ -86,13 +116,12 @@
   .keys{gap:var(--gap2);font-size:var(--keys);letter-spacing:.12em}.keys span{gap:.66em}
   kbd{display:inline-grid;place-items:center;height:1.72em;min-width:1.78em;padding-inline:.36em;border:var(--hair) solid var(--line);font:inherit;letter-spacing:normal;border-radius:var(--stroke)}
   kbd+kbd{margin-left:-.35em}
-  .transition-flash{position:absolute;z-index:2;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 42% 52%,var(--bright),var(--paper))}
-  .entering .transition-flash{animation:flash .76s both}.entering .console{opacity:0;transition:opacity .3s}
-  .gate:focus-within .console *,.gate.ready .console *,.gate.still .console *{animation:none}
+  .console,.top,.bottom{transition:opacity .32s}
+  .entering :is(.console,.top,.bottom),.entering.gate::before{opacity:0}
+  .gate:focus-within .console *,.gate.still .console *{animation:none}
   @keyframes resolve{from{opacity:0;filter:blur(.45em);transform:scaleX(1.22)}to{opacity:1;filter:none;transform:none}}
   @keyframes arrive{from{opacity:0;transform:translateY(.6em)}to{opacity:1;transform:none}}
   @keyframes float{to{transform:rotate(8deg) scale(1.06)}}
-  @keyframes flash{0%,48%{opacity:0}95%,100%{opacity:1}}
 
   dialog{width:var(--modal);max-height:86svh;overflow:auto;margin:auto;padding:var(--inset);border:var(--hair) solid var(--line);border-top:var(--stroke) solid var(--teal);background:var(--panel);color:var(--ice);font-size:var(--text)}
   dialog[open]{animation:arrive .25s both}dialog::backdrop{background:var(--shade);backdrop-filter:blur(.4em)}
@@ -114,7 +143,7 @@
     .feature{font-size:var(--keys)}.feature svg{width:1.7em}
   }
   @media(max-width:740px) and (min-aspect-ratio:6/5){.console{width:35vw;left:77%}.choice small,.edition:after{display:none}.choice svg{grid-column:4}}
-  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.console{opacity:1}.transition-flash{display:none}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -164,6 +193,7 @@
       </g>
       <g fill="#aafff5"><circle cx="244" cy="409" r="5"/><circle cx="806" cy="407" r="5"/><circle cx="523" cy="158" r="4"/><circle cx="526" cy="660" r="4"/></g>
     </svg>
+    <button class="skip" type="button" hidden>跳至星环菜单</button>
     <header class="top">
       <svg class="logo" viewBox="0 0 65 46" aria-hidden="true"><path d="M8 9h41L17 37H4l25-21H0zm29 21h26l-8 7H29z"/><path class="spark" d="m53 0 2 10 10 2-10 2-2 10-2-10-10-2 10-2z"/></svg>
       <div class="top-note"><b>PERSONAL</b>ARCHIVE / 26</div>
@@ -179,6 +209,10 @@
         </button>
       </div>
     </header>
+    <div class="prologue">
+      <strong>双击任意位置重构</strong>
+      <small>单击或划动，拨开碎片<span class="keyboard-cue"><b>·</b>按 Enter 重构</span></small>
+    </div>
     <div class="console">
       <h1 aria-label="ZhaWu">
         <svg class="wordmark" viewBox="0 0 530 120" aria-hidden="true">
@@ -197,9 +231,8 @@
         <svg viewBox="0 0 44 44" aria-hidden="true"><g fill="none" stroke="currentColor"><path d="M1 12V1H12M32 1H43V12M1 32V43H12M32 43H43V32"/><path d="M7 33 16 24 23 28 36 11M26 11H36V21" stroke-width="2"/></g></svg>
         <span><small>精选作品　/　01</small><b>指数 · 大语言模型 2017—2030 ↗</b></span>
       </a>
-      <div class="keys" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 确认</span></div>
+      <div class="keys" aria-hidden="true"><span class="replay-hint">双击星环可解体</span><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 确认</span></div>
     </footer>
-    <div class="transition-flash" aria-hidden="true"></div>
   </section>
 
   <dialog id="thanks" aria-labelledby="thanks-title">
@@ -217,6 +250,7 @@
     <p>至于里面装的是什么？还是那堆潮酷小垃圾。</p>
   </dialog>
 
+<script src="works/passage.js"></script>
 <script>
 (() => {
   const gate=document.querySelector('.gate');
@@ -225,12 +259,48 @@
   const choices = Array.from(document.querySelectorAll('.choice'));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const motion = document.getElementById('motion');
+  const skip = document.querySelector('.skip');
   const sound = document.getElementById('sound');
   const fullscreen = document.getElementById('fullscreen');
   let active = 0, paused = reduced.matches, entering = false, visible = true;
-  let seconds = paused ? 3 : 0, launchTime = 0, frame = 0, previous = 0;
+  let seconds = 0, frame = 0, previous = 0;
   let cameraX = 0, cameraY = 0, targetX = 0, targetY = 0, focusShift = 0;
   let renderer, audio, size;
+  const assemblyDuration = 3.65;
+  let stage = reduced.matches || location.hash ? 'menu' : 'drift';
+  let assembly = stage === 'menu' ? assemblyDuration : 0;
+  let press, lastTap, cursor, alignmentTime=0;
+
+  function showStage(next) {
+    stage = gate.dataset.stage = next;
+    skip.hidden = next === 'menu';
+    press = lastTap = cursor = null;
+    if (next === 'assembling' || next === 'releasing') alignmentTime = seconds;
+    if (next === 'menu') assembly = assemblyDuration;
+    if (next === 'drift') assembly = 0;
+    if (next === 'assembling') { tone(91,.57); tone(182,.38); }
+    if (next === 'menu' && renderer) { tone(164,.44); tone(657,.24); }
+    if (next === 'releasing') { select(0); tone(123,.48); }
+  }
+  function assemble() {
+    if (stage !== 'drift') return;
+    showStage(paused || reduced.matches ? 'menu' : 'assembling');
+    refresh();
+  }
+  skip.onclick = () => {
+    showStage('menu');
+    refresh();
+    choices[0].focus({preventScroll:true});
+  };
+  function advanceStage(elapsed) {
+    if (stage === 'assembling') {
+      assembly += elapsed;
+      if (assembly >= assemblyDuration) showStage('menu');
+    } else if (stage === 'releasing') {
+      assembly -= elapsed*2.2;
+      if (assembly <= 0) showStage('drift');
+    }
+  }
 
   function toggle(button, pressed, title) {
     button.setAttribute('aria-pressed', String(pressed));
@@ -274,17 +344,11 @@
     choices.forEach((choice, position) => choice.classList.toggle('active', position === index));
   }
   function enter() {
-    if (entering) return;
-    entering = true;
+    if (entering || catalogue) return;
     tone(392, .64); tone(784, .43);
-    const finish = () => {
-      if (document.fullscreenElement && location.protocol !== 'file:') location.hash = 'works';
-      else location.assign(choices[0].href);
-    };
-    if (paused || reduced.matches) return finish();
-    launchTime = performance.now();
-    gate.classList.add('entering');
-    setTimeout(finish, 760);
+    if (!location.hash) history.replaceState(history.state,'','#start');
+    history.pushState({fromGate:true,slot:lastSlot},'','#works');
+    syncPage();
   }
   choices.forEach((choice, index) => {
     choice.onpointerenter = () => select(index);
@@ -310,37 +374,118 @@
           event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
     };
   });
-  let catalogue;
-  function syncPage() {
-    entering = false;
+  let catalogue, readyTimer, flight=0, docked=false, lastSlot=history.state?.slot || 0;
+  let closeView,cachedScene;
+  function prepareScene() {
+    if (!renderer || location.protocol==='file:') return null;
+    return cachedScene ??= createPassage(glCanvas,{linked:true}).then(async scene=>{
+      await scene?.warm();
+      return scene;
+    }).catch(error=>{
+      console.warn('近景预热失败',error);
+      return null;
+    });
+  }
+  window.attachOrbit=async (owner,build)=>{
+    if (!renderer || owner!==catalogue?.contentWindow) return false;
+    const scene=await prepareScene();
+    if (!scene || !renderer || owner!==catalogue?.contentWindow) return false;
+    closeView=build(scene);
+    return Boolean(closeView);
+  };
+  const standaloneTitle = document.title;
+  const peerOrigin = location.protocol==='file:' ? '*' : location.origin;
+  const ease = value => value*value*(3-2*value);
+  function sendDeck(type) {
+    catalogue?.contentWindow.postMessage({type,slot:history.state?.slot || 0,paused,full:!!document.fullscreenElement},peerOrigin);
+  }
+  function finishReturn() {
+    clearTimeout(readyTimer);
+    closeView=null;
+    history.replaceState({...history.state,slot:lastSlot},'');
+    catalogue?.remove(); catalogue=null; entering=docked=false;
+    gate.inert=false;
     gate.classList.remove('entering');
+    document.title=standaloneTitle;
+    choices[0].focus({preventScroll:true});
+  }
+  function fly(elapsed) {
+    const inward=location.hash==='#works';
+    const distance=paused || reduced.matches || !renderer ? 1 : elapsed/(inward ? 1.78 : 1.32);
+    flight=Math.max(0,Math.min(1,flight+(inward ? distance : -distance)));
+    const blend=ease(Math.max(0,Math.min(1,(flight-.76)/.22)));
+    catalogue.style.opacity=blend;
+    if (!inward && !flight) return finishReturn();
+    if (inward && flight===1) {
+      entering=false; docked=true;
+      catalogue.inert=false;
+      sendDeck('read');
+      catalogue.focus({preventScroll:true});
+      document.title='ZhaWu — 作品档案';
+    }
+  }
+  function syncPage(event) {
     if (location.hash === '#works') {
-      if (!document.fullscreenElement) return location.replace(choices[0].href);
-      if (catalogue) return;
+      lastSlot=history.state?.slot || 0;
+      if (catalogue) { refresh(); return; }
+      if (stage!=='menu') showStage('menu');
+      if (event?.type==='pageshow') flight=1;
       catalogue = document.createElement('iframe');
       catalogue.className = 'catalogue';
+      catalogue.name = 'zhawu-horizon';
+      catalogue.inert = true;
       catalogue.title = '作品档案';
       catalogue.src = choices[0].href;
-      gate.inert = true;
+      catalogue.allow = 'fullscreen';
       document.body.append(catalogue);
-      catalogue.focus();
+      readyTimer=setTimeout(()=>location.replace(choices[0].href),6000);
     } else if (catalogue) {
-      catalogue.remove();
-      catalogue = null;
-      gate.inert = false;
-      choices[0].focus({preventScroll:true});
+      if (flight===0) finishReturn();
+      else {
+        sendDeck('leave');
+        catalogue.inert=true;
+        docked=false; entering=true;
+      }
     }
     refresh();
   }
   addEventListener('pageshow',syncPage);
   addEventListener('hashchange',syncPage);
   addEventListener('message',event => {
-    if (catalogue && event.origin === location.origin && event.source === catalogue.contentWindow &&
-        event.data === 'zhawu:back') history.back();
+    if (!catalogue || event.origin!==location.origin || event.source!==catalogue.contentWindow) return;
+    const {type,slot}=event.data || {};
+    if (type==='horizon:ready' && location.hash==='#works') {
+      clearTimeout(readyTimer);
+      sendDeck('prepare');
+      entering=true; docked=false; gate.inert=true;
+      gate.classList.add('entering');
+      refresh();
+    }
+    if (type==='horizon:slot' && Number.isInteger(slot)) {
+      lastSlot=slot;
+      history.replaceState({...history.state,slot},'');
+      tone(280,.075);
+    }
+    if (type==='horizon:back' && docked) {
+      if (history.state?.fromGate) history.back();
+      else location.replace('#start');
+    }
+    if (type==='horizon:pause') setPaused(Boolean(event.data.paused));
+    if (type==='horizon:fullscreen') fullscreen.click();
   });
+  document.addEventListener('fullscreenchange',()=>sendDeck('fullscreen'));
   document.addEventListener('keydown', event => {
     if (catalogue || entering || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
         document.querySelector('dialog[open]') || scrollY > gate.clientHeight * .42) return;
+    if (stage !== 'menu') {
+      if (event.target.closest('button,a') || event.repeat) return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (stage === 'drift') assemble();
+        else if (stage === 'assembling') { showStage('menu'); refresh(); }
+      }
+      return;
+    }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const step = event.key === 'ArrowDown' ? 1 : -1;
@@ -349,12 +494,45 @@
       event.preventDefault(); choices[active].click();
     }
   });
+  function onStage(event) {
+    return renderer && !entering && event.isPrimary && !event.target.closest('button,a,.console,.bottom');
+  }
+  function onRing(event) {
+    const {width,height,centerX,centerY,radius} = size;
+    return Math.hypot(event.clientX*width/gate.clientWidth-centerX,event.clientY*height/gate.clientHeight-centerY) < radius*1.13;
+  }
+  gate.onpointerdown = event => {
+    if (!onStage(event) || event.button !== 0 || (stage !== 'drift' && (stage !== 'menu' || !onRing(event)))) {
+      lastTap = null;
+      return;
+    }
+    gate.setPointerCapture(event.pointerId);
+    press = cursor = event;
+    if (stage === 'drift' && !paused) renderer.push(event,event,true);
+  };
   gate.onpointermove = event => {
+    if (!onStage(event)) { cursor = null; return; }
+    if (press && Math.hypot(press.clientX-event.clientX,press.clientY-event.clientY)>10) press = lastTap = null;
+    if (stage === 'drift' && !paused && cursor && cursor.pointerId === event.pointerId) renderer.push(cursor,event,false);
+    cursor = event;
     if (event.pointerType === 'touch') return;
     targetX = event.clientX / gate.clientWidth - .5;
     targetY = event.clientY / gate.clientHeight - .5;
   };
-  gate.onpointerleave = () => { targetX = targetY = 0; };
+  gate.onpointerup = event => {
+    const tapped = press && press.pointerId === event.pointerId && event.timeStamp-press.timeStamp < 480 &&
+      Math.hypot(press.clientX-event.clientX,press.clientY-event.clientY) < 11;
+    press = null;
+    if (!tapped || !onStage(event)) { lastTap = null; return; }
+    if (lastTap && lastTap.pointerType === event.pointerType && event.timeStamp-lastTap.timeStamp < 400 &&
+        Math.hypot(event.clientX-lastTap.clientX,event.clientY-lastTap.clientY) < (event.pointerType === 'touch' ? 34 : 14)) {
+      lastTap = null;
+      if (stage === 'drift') assemble();
+      else if (stage === 'menu' && !paused && !reduced.matches && onRing(event)) showStage('releasing');
+    } else lastTap = event;
+  };
+  gate.onpointercancel = () => { press = lastTap = cursor = null; };
+  gate.onpointerleave = () => { targetX = targetY = 0; cursor = null; };
 
   function seeded(seed) {
     return () => {
@@ -375,14 +553,14 @@
     };
     context.fillStyle = '#02050a'; context.fillRect(0,0,width,height);
     context.globalCompositeOperation = 'lighter';
-    haze(centerX,centerY,1.65*radius,'#0a1c2c');
-    haze(centerX-radius*.56,centerY-radius*.56,radius*.95,'#0d2834');
+    haze(centerX,centerY,1.65*radius,'#091623');
+    haze(centerX-radius*.56,centerY-radius*.56,radius*.95,'#15232c');
     for (let cloud=0; cloud<115; cloud++) {
       const drift = random()*2.8-1.4;
       haze(centerX+radius*drift,centerY+radius*(drift*.65+random()*.52-.26),
         radius*(.04+random()*.39),cloud%4 ? '#1746660b' : '#26647510');
     }
-    for (let star=0; star<width*height/530; star++) {
+    for (let star=0; star<width*height/910; star++) {
       const left = random()*width, top = random()*height, bright = random()**6;
       const extent = .52+bright*1.28, attenuation = left > width*.67 ? .52 : 1;
       context.globalAlpha = (.14+.74*bright)*attenuation;
@@ -412,68 +590,117 @@
       if (!gl.getProgramParameter(result,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(result));
       return result;
     }
-    const shared = `
+    const metal = program(`
       uniform vec2 framing;
       uniform vec4 camera;
       uniform vec2 origin;
+      uniform float assembly;
+      uniform float alignmentTime;
+      layout(location=0) in vec3 vertex;
+      layout(location=1) in vec4 orbit;
+      layout(location=2) in vec4 shape;
+      layout(location=3) in vec4 rotor;
+      layout(location=4) in vec4 drift;
+      layout(location=5) in vec2 finish;
+      out vec3 point;
+      out vec3 panel;
+      flat out vec4 material;
       mat2 roll(float angle) {
         float cosine=cos(angle), sine=sin(angle);
         return mat2(cosine,sine,-sine,cosine);
       }
-      vec3 orient(vec3 point, float rate, float layer, float flipRate) {
-        point.xy=roll(rate*(3.0*camera.x + camera.w*4.5))*point.xy;
-        if (flipRate != 0.) {
-          point.yz=roll(flipRate*camera.x-.85)*point.yz;
-          return point;
-        }
-        point.yz=roll(camera.y+layer)*point.yz;
-        point.xy=roll(camera.z)*point.xy;
-        return point;
+      vec3 orient(vec3 position,float spin,float tilt,float bank) {
+        position.xy=roll(spin)*position.xy;
+        position.yz=roll(tilt)*position.yz;
+        position.xy=roll(bank)*position.xy;
+        return position;
       }
-    `;
-    const metal = program(shared + `
-      layout(location=0) in vec4 positionRate;
-      layout(location=1) in vec4 normalLayer;
-      layout(location=2) in vec4 surface;
-      layout(location=3) in float flipRate;
-      out vec3 normal;
-      out vec3 point;
-      out vec4 panel;
       void main() {
-        point=orient(positionRate.xyz, positionRate.w, normalLayer.w, flipRate);
-        normal=orient(normalLayer.xyz, positionRate.w, normalLayer.w, flipRate);
-        panel=surface;
+        float seed=rotor.w;
+        float start=.42+orbit.x*.48+seed*.36;
+        float lock=smoothstep(start,start+1.13+orbit.x*.85+seed*.20,assembly);
+        float radial=orbit.x+vertex.x*shape.x*.5;
+        float cut=vertex.z*finish.y;
+        float angle=(vertex.y*(1.-abs(finish.y))+cut)*orbit.w;
+        vec3 local=vec3(radial*cos(angle)-orbit.x,radial*sin(angle),vertex.z*shape.y*.5);
+        float spin=orbit.y+rotor.x*(3.*camera.x+camera.w*4.5);
+        float tilt=rotor.z!=0. ? rotor.z*camera.x-.85 : camera.y+rotor.y;
+        float bank=rotor.z!=0. ? 0. : camera.z;
+        vec3 hub=vec3(orbit.x,0.,orbit.z);
+        point=orient(hub+local,spin,tilt,bank);
+        if (lock<1.) {
+          vec3 target=orient(hub,spin,tilt,bank);
+          float hold=smoothstep(.28,.98,assembly);
+          float arch=4.*lock*(1.-lock);
+          float burst=smoothstep(.27,.78,assembly)*(1.-lock);
+          vec2 position=(drift.xy*vec2(2.,-2.)+vec2(-1.,1.)-origin)/framing;
+          vec3 source=vec3(position*(1.-.245*drift.z),drift.z);
+          source.xy*=1.+burst*(.085+seed*.16);
+          vec3 center=mix(source,target,lock);
+          float sense=rotor.x>0.?1.:-1.;
+          center.xy=roll(sense*arch*(.28+seed*.63))*center.xy;
+          center.xy+=vec2(-target.y,target.x)*sense*arch*.36;
+          center.z+=arch*(seed-.5)*.45;
+          float turn=atan(sin(drift.w+1.08),cos(drift.w+1.08));
+          float freeSpin=1.-hold;
+          local.yz=roll(freeSpin*(seed*5.-2.5)+sin(drift.w)*freeSpin)*local.yz;
+          local.xz=roll(freeSpin*(2.4-seed*5.8)+.4*(1.-lock))*local.xz;
+          float base=orbit.y+rotor.x*3.*alignmentTime;
+          float aligned=atan(sin(base+1.08),cos(base+1.08))+spin-base;
+          float initialTilt=rotor.z*alignmentTime-.85;
+          float pitch=rotor.z!=0. ? tilt-initialTilt+atan(sin(initialTilt),cos(initialTilt)) : tilt;
+          vec3 part=orient(local,turn*freeSpin-1.08+aligned*lock,pitch*lock,bank*lock);
+          point=center+part*mix(finish.x,1.,lock);
+        }
+        panel=vertex;
+        material=vec4(shape.zw,lock,seed);
         float depth=1.0-point.z*.245;
-        gl_Position=vec4(origin*depth + point.xy*framing, -point.z*.46, depth);
+        gl_Position=vec4(origin*depth + point.xy*framing, -point.z*.20, depth);
       }
     `, `
-      in vec3 normal;
       in vec3 point;
-      in vec4 panel;
+      in vec3 panel;
+      flat in vec4 material;
+      uniform float assembly;
       out vec4 pixel;
       void main() {
-        vec3 face=normalize(normal);
+        vec3 face=normalize(cross(dFdx(point),dFdy(point)));
         vec3 eye=normalize(vec3(-point.xy,4.08-point.z));
-        vec3 key=normalize(vec3(-.65,.76,.27));
-        vec3 light=normalize(vec3(.76,-.41,.36));
-        vec2 edge=min(panel.xy,1.-panel.xy)/max(fwidth(panel.xy),vec2(.00001));
-        float seam=min(edge.x,edge.y);
-        float highlight=pow(max(dot(face,normalize(eye+key)),0.),36.);
-        float reflection=pow(max(dot(face,normalize(eye+light)),0.),22.);
-        float front=max(0.,dot(face,key));
-        float glint=pow(max(0.,1.-abs(dot(eye,face))),3.);
-        float inside=max(0.,dot(face,normalize(-point)));
-        float detail=1.-smoothstep(.38,1.2,seam);
-        float stripe=step(.81,fract(panel.x*12.)) * step(.64,panel.y) * step(panel.y,.85);
-        stripe*=1.-smoothstep(.025,.08,fwidth(panel.x));
-        vec3 steel=vec3(.44,.55,.66)*(.14+front*.92+glint*.43);
-        steel+=vec3(.19,.54,.68)*inside*.78+vec3(.15,.24,.32)*max(dot(face,light),0.);
-        steel+=vec3(1.,1.,.96)*highlight*1.7+vec3(.48,.86,1.)*reflection;
-        steel*=panel.z*(1.-stripe*.7);
-        steel=steel/(1.+steel*.58);
-        steel+=detail*(.03+.14*front)*vec3(.74,.9,1.);
-        vec3 lamps=mix(vec3(.09,.92,1.),vec3(.85,1.,1.),max(0.,panel.w-1.));
-        steel+=lamps*panel.w;
+        vec3 key=normalize(vec3(-.67,.82,.51));
+        vec3 light=normalize(vec3(.72,-.46,-.12));
+        float front=max(dot(face,key),0.);
+        float side=max(dot(face,light),0.);
+        float fresnel=pow(max(0.,1.-abs(dot(face,eye))),3.);
+        float specular=pow(max(dot(face,normalize(eye+key)),0.),21.);
+        float strip=pow(max(dot(face,normalize(eye+light)),0.),42.);
+        float inward=max(dot(face,normalize(-point)),0.);
+        float lit=smoothstep(.35,1.32,assembly);
+        float wave=exp(-abs(assembly*1.1-.56-length(point)) * 5.);
+        float alloy=material.x;
+        vec3 steel=vec3(.85,.9,.97)*alloy*(.16+.86*front+.31*side);
+        steel+=vec3(.45,.59,.72)*(.032+fresnel*.35+strip*.51);
+        steel+=vec3(.93,.98,1.)*specular*(.12+alloy*.46);
+        vec3 reflected=reflect(-eye,face);
+        float softbox=dot(reflected,normalize(vec3(-.55,.82,-.32)))+.09*panel.y;
+        float sheen=smoothstep(.68,.93,softbox)*(.52+.48*panel.y);
+        steel+=vec3(.76,.86,.94)*(.13+.22*alloy)*sheen;
+        steel*=.97+.08*panel.x+.06*panel.y;
+        vec2 edge=abs(vec2(.88,1.)-abs(panel.xy))/max(fwidth(panel.xy),vec2(.0001));
+        float bevel=(1.-smoothstep(.05,1.05,min(edge.x,edge.y)))*step(.99,abs(panel.z));
+        steel+=vec3(.78,.88,.98)*bevel*(.035+.18*front);
+        steel+=vec3(.09,.51,.73)*inward*(.16+alloy*.47)*lit*(.82+wave*2.);
+        steel*=.60+.40*smoothstep(-2.2,.15,point.z);
+        float lamp=material.y;
+        float feather=max(.015,fwidth(panel.x)*.6);
+        if (lamp<0.) {
+          float inset=abs(panel.x+.52);
+          float top=step(.99,abs(panel.z))*step(abs(panel.y),.78);
+          steel*=1.-.77*(1.-smoothstep(.092,.092+feather,inset))*top;
+          lamp=(1.-smoothstep(.03,.03+feather,inset))*top*step(abs(panel.y),.51);
+        } else if (lamp>.8) {
+          lamp*=.12+.88*step(.95,abs(panel.x));
+        }
+        steel+=vec3(.12,.76,1.)*lamp*(.69+.51*material.z);
         pixel=vec4(steel,1.);
       }
     `);
@@ -488,158 +715,209 @@
       uniform vec2 center;
       uniform vec2 span;
       uniform float clock;
+      uniform float intensity;
       out vec4 pixel;
       void main() {
         vec2 local=(screen-center)/span;
         float radius=length(local);
+        if (radius>1.5 || (intensity==0. && radius>.13)) discard;
         float angle=atan(local.y,local.x);
         float pulse=1.+.07*sin(clock*1.3);
         float halo=exp(-radius*6.5);
         float rim=abs(radius-.085);
         float textureLight=.87+.1*sin(angle*11.+clock)+.075*sin(angle*21.-clock*1.7);
-        vec3 glow=vec3(.03,.74,.92)*halo*.69*textureLight;
-        glow+=vec3(.11,.84,1.)*exp(-rim*72.)*.74*textureLight;
-        glow+=vec3(.8,1.,1.)*exp(-rim*490.)*1.2;
+        vec3 glow=vec3(.03,.68,.92)*halo*.36*textureLight;
+        glow+=vec3(.11,.79,1.)*exp(-rim*89.)*.66*textureLight;
+        glow+=vec3(.8,1.,1.)*exp(-rim*490.)*1.25;
         vec2 source=local-vec2(-.059,.061);
         float radial=length(source);
         float flare=exp(-abs(source.y)*530.-abs(source.x)*4.)*.94;
         flare+=exp(-abs(source.x)*790.-abs(source.y)*19.)*.8;
         flare+=exp(-radial*47.)*2.2;
         glow*=smoothstep(.078,.085,radius);
-        glow+=vec3(.52,1.,1.)*flare*pulse;
-        glow+=vec3(.07,.57,.94)*exp(-abs(source.y)*61.-abs(source.x)*5.)*.45;
-        glow+=vec3(.19,.68,.8)*exp(-abs(radius-.124)*900.)*.74;
+        glow+=vec3(.52,.91,1.)*flare*pulse*.69;
+        glow+=vec3(.07,.57,.94)*exp(-abs(source.y)*61.-abs(source.x)*5.)*.26;
+        glow*=intensity;
+        glow+=vec3(.15,.25,.32)*exp(-rim*300.)*.5;
         pixel=vec4(glow,1.-smoothstep(.08,.086,radius));
       }
     `);
-    const vertexData = [], indices = [], random = seeded(269);
+    const vertices = [], indices = [], modules = [], random = seeded(269);
     const turn = Math.PI*2;
-    let speed = 0, inclination = 0, flipRate = 0;
-    const stride = 13;
-    function quad(corners, normal, alloy, energy) {
-      const offset = vertexData.length/stride;
-      corners.forEach((point, index) => {
-        vertexData.push(...point, speed, ...normal, inclination,
-          index===1 || index===2 ? 1 : 0, index>1 ? 1 : 0, alloy, energy, flipRate);
-      });
-      indices.push(offset,offset+1,offset+2,offset,offset+2,offset+3);
+    const profile = [[-.88,1],[.87,1],[1,.73],[1,-.83],[.92,-1],[-.94,-1],[-1,-.88],[-1,.76]];
+    for (const section of [-1,0,1]) {
+      for (const [radial,height] of profile) vertices.push(radial,section,height);
     }
-    function arc(radius, breadth, level, depth, start, length, alloy, energy=0) {
-      const slices = Math.max(1, Math.ceil(length*18));
-      const section = angle => {
-        const cosine = Math.cos(angle), sine = Math.sin(angle);
-        const inner = radius-breadth/2, outer = radius+breadth/2;
-        return [[inner*cosine,inner*sine,level],[outer*cosine,outer*sine,level],
-          [outer*cosine,outer*sine,level-depth],[inner*cosine,inner*sine,level-depth]];
-      };
-      let points = section(start);
-      if (depth) quad(points,[Math.sin(start),-Math.cos(start),0],alloy,0);
-      for (let slice=1; slice<=slices; slice++) {
-        const angle = start+length*slice/slices, next = section(angle);
-        const middle = angle-length/(2*slices), cosine = Math.cos(middle), sine = Math.sin(middle);
-        quad([points[0],next[0],next[1],points[1]],[0,0,1],alloy,energy);
-        if (depth) {
-          quad([points[1],next[1],next[2],points[2]],[cosine,sine,0],alloy,.1*energy);
-          quad([points[3],next[3],next[0],points[0]],[-cosine,-sine,0],alloy,.35*energy);
-          quad([points[2],next[2],next[3],points[3]],[0,0,-1],alloy,flipRate ? energy : 0);
-        }
-        points = next;
+    for (let edge=0; edge<8; edge++) {
+      for (const base of [0,8]) {
+        const first=base+edge, next=base+(edge+1)%8;
+        indices.push(first,next,first+8,next,next+8,first+8);
       }
-      if (depth) {
-        const angle = start+length;
-        quad(points,[-Math.sin(angle),Math.cos(angle),0],alloy,0);
-      }
+      if (edge>0 && edge<7) indices.push(0,edge,edge+1,16,17+edge,16+edge);
     }
-    function track(radius, width, level, count, rate, tilt, gap) {
-      speed = rate; inclination = tilt;
-      const step = turn/count;
-      arc(radius-width*.41,width*.08,level-.012,width*.44,0,turn,.38);
-      arc(radius+width*.39,width*.08,level-.021,width*.47,0,turn,.48);
+    const tracks = [
+      {radius:.96,width:.104,level:-.024,count:48,rate:.034,tilt:0},
+      {radius:.78,width:.046,level:.055,count:42,rate:-.057,tilt:.09},
+      {radius:.60,width:.093,level:-.095,count:36,rate:-.063,tilt:-.13},
+      {radius:.408,width:.057,level:.014,count:30,rate:.1,tilt:0,flip:turn/7},
+      {radius:.23,width:.046,level:0,count:24,rate:-.13,tilt:-.27}
+    ];
+    function addModule(track,radius,angle,level,span,width,depth,alloy,lamp=0,cut=0) {
+      const seed=random();
+      const scale=.23+random()**2*.72;
+      modules.push(radius,angle,level,span*.5,width,depth,alloy,lamp,
+        track.rate,track.tilt,track.flip||0,seed,scale,cut);
+    }
+    for (const track of tracks) {
+      const {radius,width,level,count}=track, step=turn/count;
       for (let part=0; part<count; part++) {
-        const angle = step*(part+.07), length = step*(1-gap);
-        const special = part%6===0, base = level+random()*.012;
-        if (part%12===2 && radius>.6) continue;
-        const alloy = special ? 1.32 : .13+random()**2*1.04;
-        arc(radius,width,base,width*.56,angle,length,alloy);
-        arc(radius+width*.43,width*.043,base+.002,0,angle,length,.97);
-        arc(radius-width*.38,width*.07,base+.003,0,angle,length*.94,.1,part%4===1 ? 1.4 : .22);
-        const slots = 3+Math.floor(random()*5);
-        for (let slot=0; slot<slots; slot++) {
-          const panelAngle = angle+length*slot/slots;
-          const height = base+.003+random()*width*.13;
-          const panelWidth = width*(.26+random()*.36);
-          arc(radius,panelWidth,height,height-base,panelAngle,length*.9/slots,.075+random()*.58);
-          if (random()>.39) arc(radius+width*.09,width*.045,height+.001,0,panelAngle,
-            length*(.16+random()*.61)/slots,.32,random()>.53 ? 1.6 : .04);
-        }
-        if (special) {
-          arc(radius,width*1.4,base+.035,width*.8,angle,length*.26,1.36);
-          arc(radius,width*1.2,base+.036,0,angle+.002,length*.14,.06);
-          arc(radius,width*.95,base+.037,0,angle+.008,.005,.1,1.7);
+        const angle=step*part, anchor=part%6===0, pale=part%6===1 || part%13===5;
+        const depth=width*(anchor ? .72 : .33+random()*.26);
+        const alloy=anchor ? .97 : pale ? .78 : part%3 ? .17+random()*.16 : .48;
+        const breadth=width*(anchor ? 1.12 : .81+random()*.15);
+        addModule(track,radius,angle,level,step*(anchor ? .94 : .965),breadth,depth,alloy,
+          part%6===3 || anchor ? -1 : 0,part%7===4 ? .26 : part%5===0 ? -.12 : .018);
+        addModule(track,radius-width*.53,angle,level-.005,step*.986,width*.084,width*.36,.62,
+          part%6===2 ? .92 : .025);
+        addModule(track,radius+width*.37,angle,level-width*.37,step*.997,width*.11,width*.17,.39);
+        if (anchor || part%3===2) {
+          addModule(track,radius,angle-step*.18,level+depth*.55,step*.26,breadth*.94,width*.16,
+            anchor ? .22 : .76,0,.13);
         }
       }
     }
-    track(.96,.104,-.024,48,.034,0,.057);
-    track(.78,.048,.055,38,-.057,.09,.09);
-    track(.60,.102,-.095,30,-.063,-.13,.065);
-    flipRate = turn/7;
-    track(.408,.057,.014,24,.1,0,.12);
-    for (let sector=0; sector<24; sector++) {
-      const start = turn*sector/24;
-      arc(.374,.009,.021,.046,start,.21,.26,sector%3===0 ? 1.5 : .55);
-      arc(.408,.025,-.019,.008,start,.19,.32,sector%3===0 ? 1.1 : .12);
-    }
-    flipRate = 0;
-    track(.23,.049,0,24,-.13,-.27,.09);
-    for (const [radius,level,count,rate,tilt] of [[1.14,-.03,320,-.019,0],[.868,.04,180,.02,.02],
-      [.684,.007,104,-.063,-.13],[.495,-.06,120,.073,.28],[.304,.022,100,-.074,-.19],[.162,0,60,.19,-.47]]) {
-      speed = rate; inclination = tilt;
-      arc(radius,.002,level,0,0,turn,.78,.21);
-      for (let tick=0; tick<count; tick++) {
-        const major = tick%10===0;
-        arc(radius+.009,major ? .031 : .008,level+.003,0,turn*tick/count,
-          turn/count*(major ? .36 : .22),.94,major ? 1.26 : .14);
+    for (const [radius,count,rate,tilt] of [[1.133,216,-.019,0],[.87,144,.02,.02],[.69,120,-.063,-.13],
+      [.503,96,.073,.28],[.308,72,-.074,-.19],[.155,60,.19,-.47]]) {
+      const track={rate,tilt}, step=turn/count;
+      for (let part=0; part<count; part++) {
+        const major=part%12===0;
+        addModule(track,radius,step*part,0,step*.994,.0028,.002,.49,.062);
+        if (major || (part%3===0 && radius>.45)) {
+          addModule(track,radius+(major ? .013 : .007),step*part,0,step*.22,
+            major ? .023 : .008,.005,.83,major ? .56 : 0);
+        }
       }
     }
-    speed = .034; inclination = 0;
     for (let arm=0; arm<6; arm++) {
-      const angle = turn*arm/6+.03;
-      arc(.78,.43,-.16,.045,angle,.036,.58);
-      arc(.78,.43,-.159,0,angle+.014,.006,.12,.43);
-      arc(1.07,.22,-.05,.036,angle,.024,1.03);
-      arc(1.17,.072,-.038,.055,angle-.01,.042,.51);
-      arc(1.17,.048,-.035,0,angle-.008,.032,.18,1.7);
+      const angle=turn*arm/6;
+      addModule(tracks[0],1.072,angle,-.03,.028,.193,.038,.45,0,.18);
+      addModule(tracks[0],1.145,angle,-.022,.04,.052,.057,.86,-1);
+      addModule(tracks[0],.795,angle,-.135,.017,.335,.026,.23);
+    }
+    const count=modules.length/14;
+    const drift=new Float32Array(count*4);
+    const field=[];
+    const foreground=[[.013,.64],[.17,.315],[.29,.62],[.81,.55],[.57,.36],[.10,.91],[.98,.35]];
+    const stream = horizontal => .74-.54*horizontal+.061*Math.sin(horizontal*turn-1.1);
+    for (let index=0; index<count; index++) {
+      const base=index*14, extent=Math.max(modules[base+4],modules[base]*modules[base+3]*2);
+      const near=extent>.085 && foreground.length && random()<.24 ? foreground.shift() : null;
+      const horizontal=near ? near[0] : random()*1.24-.12;
+      const spread=random()<.73 ? .23 : .78;
+      const vertical=near ? near[1] : stream(horizontal)+(random()+random()-1)*spread;
+      const depth=near ? 1.27+random()*.28 : random()*2.5-1.94;
+      if (near) {
+        modules[base+12]=.92+random()*.56;
+        if (modules[base+4]>.04) {
+          modules[base+13]=random()>.5 ? .19 : -.24;
+          modules[base+7]=-1;
+        }
+      } else if (extent<.043) modules[base+12]*=1.34;
+      const mass=Math.min(1,extent*modules[base+12]*6/(1-depth*.245));
+      drift.set([horizontal,vertical,depth,random()*turn],index*4);
+      field.push({mass,phase:turn*random(),speed:(.006+random()*.009)*(1+depth*.24),
+        spin:(random()-.5)*(.96-.63*mass),velocityX:0,velocityY:0,twist:0});
+    }
+    function flow(delta) {
+      const damping=.985, noise=1, decay=damping**(delta*60);
+      const unit=Math.min(size.width,size.height), ratioX=unit/size.width, ratioY=unit/size.height;
+      for (let index=0; index<count; index++) {
+        const offset=index*4, body=field[index], horizontal=drift[offset];
+        const phase=body.phase, freedom=1-body.mass*.75;
+        const glide=body.speed*delta, turnRate=seconds*(.73+freedom*.43);
+        body.velocityX*=decay; body.velocityY*=decay; body.twist*=decay;
+        const pulse=noise*freedom*.017;
+        const shift=glide+delta*ratioX*(body.velocityX+pulse*Math.cos(turnRate*1.1+phase));
+        drift[offset]+=shift;
+        drift[offset+1]+=stream(horizontal+glide)-stream(horizontal)+delta*ratioY*(body.velocityY+pulse*Math.sin(turnRate*.9+phase*1.3));
+        drift[offset+3]+=delta*(body.spin+body.twist+.12*Math.cos(turnRate+phase));
+        if (drift[offset]>1.18 || drift[offset]<-.18 || drift[offset+1]<-.2 || drift[offset+1]>1.2) {
+          drift[offset]=drift[offset]<-.18 ? 1.15 : -.15;
+          drift[offset+1]=stream(drift[offset])+(random()+random()-1)*.32;
+          body.velocityX=body.velocityY=0;
+        }
+      }
+    }
+    function push(from,to,tap) {
+      const width=gate.clientWidth, height=gate.clientHeight, unit=Math.min(width,height);
+      const spanX=to.clientX-from.clientX, spanY=to.clientY-from.clientY;
+      const length2=spanX*spanX+spanY*spanY;
+      if (!tap && !length2) return;
+      const radius=unit*(tap ? .23 : .15), force=tap ? .53 : Math.min(.26,Math.sqrt(length2)/unit*2.9);
+      for (let index=0; index<count; index++) {
+        const body=field[index];
+        let dx=drift[index*4]*width-from.clientX, dy=drift[index*4+1]*height-from.clientY;
+        const along=tap ? 0 : Math.max(0,Math.min(1,(dx*spanX+dy*spanY)/length2));
+        dx-=along*spanX; dy-=along*spanY;
+        const distance=Math.sqrt(dx*dx+dy*dy);
+        if (distance>=radius) continue;
+        const impulse=force*(1-distance/radius)**1.5*(1-body.mass*.79);
+        body.velocityX+=impulse*(distance ? dx/distance : Math.cos(body.phase));
+        body.velocityY+=impulse*(distance ? dy/distance : Math.sin(body.phase));
+        body.twist+=impulse*4*Math.sin(body.phase);
+      }
     }
     const geometry = gl.createVertexArray();
     gl.bindVertexArray(geometry);
-    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertexData),gl.STATIC_DRAW);
-    for (let attribute=0; attribute<3; attribute++) {
-      gl.enableVertexAttribArray(attribute);
-      gl.vertexAttribPointer(attribute,4,gl.FLOAT,false,stride*4,attribute*16);
+    function buffer(data,attributes,stride,dynamic=false) {
+      const handle=gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER,handle);
+      gl.bufferData(gl.ARRAY_BUFFER,data,dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+      let offset=0;
+      for (const [slot,components] of attributes) {
+        gl.enableVertexAttribArray(slot);
+        gl.vertexAttribPointer(slot,components,gl.FLOAT,false,stride*4,offset*4);
+        gl.vertexAttribDivisor(slot,slot===0 ? 0 : 1);
+        offset+=components;
+      }
+      return handle;
     }
-    gl.enableVertexAttribArray(3);
-    gl.vertexAttribPointer(3,1,gl.FLOAT,false,stride*4,48);
+    buffer(new Float32Array(vertices),[[0,3]],3);
+    buffer(new Float32Array(modules),[[1,4],[2,4],[3,4],[5,2]],14);
+    const positions=buffer(drift,[[4,4]],4,true);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(indices),gl.STATIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
     const indexCount = indices.length;
     const framing = gl.getUniformLocation(metal,'framing'), camera = gl.getUniformLocation(metal,'camera');
     const origin = gl.getUniformLocation(metal,'origin'), center = gl.getUniformLocation(optics,'center');
     const span = gl.getUniformLocation(optics,'span'), clock = gl.getUniformLocation(optics,'clock');
+    const lockTime=gl.getUniformLocation(metal,'assembly'), intensity=gl.getUniformLocation(optics,'intensity');
+    const align=gl.getUniformLocation(metal,'alignmentTime');
     return {
+      push,
       resize() {
         glCanvas.width = size.width; glCanvas.height = size.height;
         gl.viewport(0,0,size.width,size.height);
       },
-      draw(progress) {
+      draw(progress,delta) {
         const {width,height,centerX,centerY,radius} = size;
-        const arrival = Math.pow(Math.max(0,1-seconds/2.55),3);
-        const warp = progress*progress;
-        const scale = radius*(1+arrival*1.48)/(1-.94*warp);
-        const left = (centerX/width*2-1+arrival*.51+cameraX*.018)*(1-warp);
-        const up = (1-centerY/height*2-arrival*.74-cameraY*.024)*(1-warp);
-        const tilt = (.858+.048*Math.sin(seconds*.24)+cameraY*.14+arrival*.44-focusShift*.096)*(1-warp);
-        const roll = .74+.04*Math.sin(seconds*.17)+cameraX*.15-arrival*.62+focusShift*.08;
+        if (stage==='drift' && delta>0) {
+          flow(delta);
+          gl.bindBuffer(gl.ARRAY_BUFFER,positions);
+          gl.bufferSubData(gl.ARRAY_BUFFER,0,drift);
+        }
+        const move=Math.min(1,Math.max(0,(assembly-1.53)/2.12));
+        const arrival=1-move*move*(3-2*move);
+        const light=Math.min(1,Math.max(0,(assembly-.26)/.89));
+        const opacity=String(.34+.66*light);
+        if (sky.style.opacity!==opacity) sky.style.opacity=opacity;
+        const warp = ease(Math.min(1,progress/.76)), approach=ease(Math.min(1,progress/.83));
+        const scale = radius*(1+arrival*.17)*(1-approach)+width*.79*approach;
+        const left = ((centerX/width*2-1)*(1-arrival)-arrival*.095+cameraX*.018)*(1-warp)+.19*Math.sin(warp*Math.PI);
+        const horizon=width/height<=1.2 ? .76 : .66;
+        const up = ((1-centerY/height*2)*(1-arrival)+arrival*.055-cameraY*.024)*(1-warp)-warp*(2*horizon-1+scale*2.01/height);
+        const tilt = (.858+.048*Math.sin(seconds*.24)+cameraY*.14-arrival*.32-focusShift*.096)*(1-warp);
+        const roll = (.74+.04*Math.sin(seconds*.17)+cameraX*.15-arrival*.43+focusShift*.08)*(1-warp);
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
         gl.enable(gl.DEPTH_TEST);
         gl.disable(gl.BLEND);
@@ -648,7 +926,9 @@
         gl.uniform2f(framing,scale*2/width,scale*2/height);
         gl.uniform4f(camera,seconds,tilt,roll,arrival+warp);
         gl.uniform2f(origin,left,up);
-        gl.drawElements(gl.TRIANGLES,indexCount,gl.UNSIGNED_INT,0);
+        gl.uniform1f(lockTime,assembly);
+        gl.uniform1f(align,alignmentTime);
+        gl.drawElementsInstanced(gl.TRIANGLES,indexCount,gl.UNSIGNED_SHORT,0,count);
         gl.bindVertexArray(null);
         gl.depthMask(false);
         gl.enable(gl.BLEND);
@@ -657,6 +937,7 @@
         gl.uniform2f(center,left,up);
         gl.uniform2f(span,scale*2/width,scale*2/height);
         gl.uniform1f(clock,seconds);
+        gl.uniform1f(intensity,light*(1+.48*Math.exp(-Math.abs(assembly-1.14)*4)));
         gl.drawArrays(gl.TRIANGLES,0,3);
         gl.depthMask(true);
       }
@@ -664,21 +945,25 @@
   }
   function draw(now) {
     frame = 0;
-    const delta = previous ? Math.min(.08,(now-previous)/1000) : 0;
+    const elapsed = previous ? Math.max(0,(now-previous)/1000) : 0;
+    const delta = Math.min(.08,elapsed);
     previous = now;
     if (!paused) {
+      advanceStage(elapsed);
       seconds += delta;
       cameraX += (targetX-cameraX)*(1-Math.exp(-delta*3.8));
       cameraY += (targetY-cameraY)*(1-Math.exp(-delta*3.8));
       focusShift += (active-focusShift)*(1-Math.exp(-delta*4.5));
     }
-    const progress = entering ? Math.max(0,Math.min(1,(now-launchTime)/760)) : 0;
-    renderer?.draw(progress);
-    if (!paused && renderer && visible && !document.hidden) frame = requestAnimationFrame(draw);
+    if (entering) fly(delta);
+    if (!closeView || flight<.65) renderer?.draw(flight,paused ? 0 : delta);
+    if (closeView && flight>.4) closeView.fly((flight-.4)/.6,paused ? 0 : delta);
+    if (docked) return;
+    if ((entering || (!paused && renderer)) && visible && !document.hidden) frame = requestAnimationFrame(draw);
   }
   function refresh() {
     cancelAnimationFrame(frame); previous = 0;
-    if (visible && !catalogue && !document.hidden) draw(performance.now());
+    if (visible && !docked && !document.hidden) draw(performance.now());
   }
   function resize() {
     const ratio = Math.min(devicePixelRatio || 1,1.6,Math.sqrt(2300000/(gate.clientWidth*gate.clientHeight)));
@@ -687,11 +972,12 @@
     const portrait = width/height <= 1.2;
     size = {width,height,centerX:width*(portrait ? .5 : .33),centerY:height*(portrait ? .312 : .485),
       radius:portrait ? Math.min(width*.49,height*.25) : Math.min(width*.328,height*.56)};
-    drawSky(); renderer?.resize(); refresh();
+    drawSky(); renderer?.resize();
+    if (docked && closeView) closeView.resize();
+    refresh();
   }
   function setPaused(value) {
     paused = value;
-    if (paused) seconds = Math.max(2.6,seconds);
     gate.classList.toggle('still',paused);
     toggle(motion,paused,paused ? '播放动画' : '暂停动画');
     refresh();
@@ -701,19 +987,24 @@
     try { renderer = makeRenderer(); renderer?.resize(); }
     catch (error) { console.warn('使用备用星环',error); renderer = null; }
     gate.classList.toggle('webgl-ready',Boolean(renderer));
+    showStage(renderer ? stage : 'menu');
     refresh();
   }
   glCanvas.addEventListener('webglcontextlost', event => {
-    event.preventDefault(); renderer = null; gate.classList.remove('webgl-ready'); refresh();
+    event.preventDefault(); renderer = cachedScene = null; gate.classList.remove('webgl-ready'); showStage('menu'); refresh();
   });
   glCanvas.addEventListener('webglcontextrestored',initialize);
   motion.onclick = () => setPaused(!paused);
-  reduced.addEventListener('change',event => setPaused(event.matches));
+  reduced.addEventListener('change',event => {
+    if (event.matches) showStage('menu');
+    setPaused(event.matches);
+  });
   document.addEventListener('visibilitychange',refresh);
   new IntersectionObserver(entries => { visible = entries[0].isIntersecting; refresh(); }).observe(gate);
   new ResizeObserver(resize).observe(gate);
   resize(); initialize(); setPaused(paused);
-  setTimeout(() => gate.classList.add('ready'),1900);
+  if ('requestIdleCallback' in window) requestIdleCallback(prepareScene,{timeout:450});
+  else setTimeout(prepareScene,250);
 })();
 </script>
 </body>

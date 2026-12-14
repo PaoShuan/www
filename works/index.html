@@ -10,13 +10,50 @@
 <base target="_top">
 <style>
   :root{
-    --version:"1.2 / 2026-12-14 / 黑白档案与蓝色章节号";
+    color-scheme:dark;
+    --version:"4.0 / 2026-12-14 / 环间航道";
+    --bottom-height:clamp(18px,3.8svh,72px);--station-gap:clamp(2px,.4vw,12px);
+    --night-fade:#03080d85;--soft-text:#e0e8f0;--waypoint:#eef6ff;--glint:#88defa;
+    --deck-shadow:0 1px 4px #01050b,0 1px 12px #01050ba6;--scope-glow:0 0 .9em #69c5ee4d;
+    --route-width:min(36vw,520px);--sign:clamp(14px,1.05vw,20px);--small-name:clamp(28px,8.7vw,56px);
+    --gutter:clamp(24px,5.6vw,160px);--foot:clamp(33px,7.2svh,128px);
+    --dock-width:clamp(220px,min(19vw,35svh),446px);--dock-type:clamp(10px,.76vw,17px);
+    --film:linear-gradient(to top,#01050bec,transparent 39%),linear-gradient(to bottom,#01050b9c,transparent 18%),radial-gradient(ellipse 54% 53% at 3% 91%,#010610ef 0%,#02060c9e 49%,transparent 95%);
+    --caption-shadow:0 2px 8px #02040bd9;--track:#bfd5e477;--beam:#91defb;
+    --dock-ink:#c9edfc;--scope-color:#9fe5ff;--scope-edge:#99dffa75;--scope-shade:#020a12a1;
+    --copy-width:min(53vw,84svh);--chapter-size:clamp(43px,min(5vw,8.4svh),114px);
+    --control-pad:clamp(12px,1.2vw,28px);--line-gap:clamp(10px,1.6svh,32px);
+    --pocket-edge:clamp(18px,6vw,48px);--pocket-foot:clamp(22px,5svh,60px);
+    --compact-shade:linear-gradient(to top,#02050afc 2%,#02060bb0 30%,transparent 63%),linear-gradient(to bottom,#01050baf,transparent 18%);
+    --chapter-font:clamp(13px,1.05vw,23px);--track-button:clamp(34px,3.4vw,68px);
     --paper:#101417;--ink:#f5f8fa;--muted:#bcc6ce;--line:#ccdae233;--signal:#26c6f6;--hover:#192229;
     --sans:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
     --mono:ui-monospace,Consolas,"Liberation Mono",monospace;
     --page:min(88vw,71rem);--cap:clamp(28px,6vh,94px);--gap:1em;--half:.5em;--small:.25em;
     --hair:1px;--rule:2px;--heading:clamp(28px,3.1vw,50px);--item:clamp(19px,1.6vw,28px);
     --body:clamp(15px,1.09vw,22px);--fine:clamp(11px,.87vw,18px);--number:2.5em;--arrow:1.6em;
+    --night:#03070c;--sky:#101c29;--mark:clamp(42px,4vw,88px);--button:clamp(36px,3.2vw,64px);
+    --rim:clamp(18px,3.8vw,90px);--margin:clamp(14px,4.4svh,70px);--lift:clamp(2px,.3vw,8px);
+    --field:min(77vw,137svh);--name:clamp(36px,min(5.05vw,8.45svh),136px);--count:clamp(22px,2vw,52px);
+    --label:clamp(11px,min(1vw,1.8svh),26px);--hint:clamp(12px,.95vw,21px);--focus:#d2f3ff;
+    --action:clamp(41px,5.85svh,84px);--copy:clamp(14px,min(1.25vw,2.05svh),28px);--white:#f2f7fc;
+    --crt:#a8eeff;--board:#050e10;--corner:5.5% / 8.5%;--metal:#737d84;--black:#000;
+    --case:linear-gradient(157deg,#727e89,#28303a 13%,#171f26 50%,#343f48 85%,#141a20);
+    --rim-light:linear-gradient(160deg,#b9c4c8 0%,#5e6b77 20%,#0c1318 43%,#3a4855 72%,#a5b5ba 100%);
+    --brass:linear-gradient(168deg,#131b21 3%,#05080d 28%,#10171d 70%,#48535d 99%);
+    --screw:linear-gradient(138deg,#83909a,#3d464d 49%,#05080b 50%,#090e12 59%,#47525b 61%,#899398);
+    --glass:radial-gradient(ellipse at 50% 42%,#123531ab,transparent 68%),linear-gradient(145deg,#0e2729,#020c0d 40%,#0c2422);
+    --lens:radial-gradient(ellipse at 13% -12%,#d9ffff24,transparent 47%),repeating-linear-gradient(to bottom,transparent 0 2px,#02090d35 2px 3px);
+    --glass-shadow:inset 0 0 1.5em #000d,inset 0 .22em .62em #000b,inset 0 1px 2px #526766;
+    --case-shadow:0 .2em .1em #090f14,0 .38em 0 #131920,0 .43em .15em #030405,0 .9em 2em #0008;
+    --lip:inset 0 .08em .05em #ddefff77,inset 0 -.12em .12em #000c;--bracket:#758999;
+    --caption:clamp(9px,min(.72vw,1.3svh),22px);--horizon-top:60%;--mobile-width:min(84vw,48svh);
+    --pocket-title:clamp(25px,min(9vw,4.55svh),52px);--pocket-copy:clamp(12px,min(3.6vw,1.72svh),22px);
+    --shroud:#040a11f5;--shade:#03070cd9;--small-btn:clamp(31px,4.4svh,56px);--short-name:min(5.2vw,9svh);
+    --short-control:clamp(26px,7svh,36px);--short-spacing:max(4.5svh,15px);
+    --steel-dark:#101922;--steel-mid:#425262;--steel-light:#afc0cd;--diamond:#ddecf8;--anodized:#1c2936;
+    --lightbar:#7eeaff;--cavity:#020509;--graphite:#273541;--polish:#687b8d;--etch:#778b9e;
+    --font-face:Impact,"Arial Narrow",var(--sans);--time:.32s;--glimmer:0 0 .65em var(--crt);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{width:var(--page);margin:auto;padding-block:var(--cap);background:var(--paper);color:var(--ink);font:var(--body)/1.7 var(--sans)}
@@ -35,9 +72,119 @@
     .work{grid-template-columns:var(--arrow) 1fr var(--arrow);gap:var(--small) var(--half);padding-inline:0}
     .desc{grid-column:2}.work::after{grid-column:3;grid-row:1/3}.eyebrow,footer{letter-spacing:.05em}
   }
+  [hidden]{display:none!important}
+  button{background:none;border:0;color:inherit;cursor:pointer;font:inherit;touch-action:manipulation}
+  button:focus-visible{outline:var(--rule) solid var(--signal);outline-offset:var(--small)}
+  svg{display:block;width:1.4em;fill:none;stroke:currentColor;stroke-width:1.65}
+  body.online{width:100%;height:100dvh;overflow:hidden;padding:0;background:var(--night)}
+  .online #directory{display:none}
+  .online #directory.expanded{display:block;position:fixed;z-index:3;inset:0;background:var(--shroud);padding:var(--cap) calc((100% - var(--page)) / 2);overflow:auto;overscroll-behavior:contain}
+  .online #directory h1{font-size:min(var(--heading),5.8vw)}
+  .online #directory .work[aria-current=true]{color:var(--signal)}
+  .deck{position:relative;isolation:isolate;width:100%;height:100%;user-select:none;overflow:hidden;touch-action:pan-y;
+    background:radial-gradient(ellipse at 50% 85%,var(--sky),var(--night) 77%)}
+  .dust,.mechanism{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+  .bar,.station-id,.tools,.tool,.meter,.readout,.browse,.open,.pointer,.channel{display:flex;align-items:center}
+  .bar{position:absolute;inset:var(--margin) var(--rim) auto;justify-content:space-between;color:var(--muted)}
+  .station-id{gap:var(--gap);font:var(--fine)/1.5 var(--mono);letter-spacing:.15em}
+  .station-id strong{display:block;color:var(--ink);letter-spacing:.22em}
+  .station-id svg{width:var(--mark);stroke:none;fill:var(--white)}.station-id .star{fill:var(--signal)}
+  .tools{gap:var(--half);margin-right:calc(-.25 * var(--button))}
+  .tool{height:var(--button);min-width:var(--button);justify-content:center;gap:.6em;color:var(--muted);font-size:var(--body);letter-spacing:.08em}
+  .tool.text{margin-right:var(--gap)}.tool:hover,.browse button:hover{color:var(--signal)}
+  .tool[aria-pressed=false] .on,.tool[aria-pressed=true] .off{display:none}
+  .deck::before{content:"";position:absolute;inset:0;background:var(--film);pointer-events:none;opacity:1;transition:opacity var(--time)}
+  .bar{z-index:1;text-shadow:var(--caption-shadow)}.tool{color:var(--soft-text);text-shadow:inherit}
+  .readout{position:absolute;inset:auto var(--gutter) var(--foot);align-items:flex-end;justify-content:space-between;pointer-events:none;text-shadow:var(--deck-shadow)}
+  .copy{width:var(--copy-width);line-height:1.25}.meter{gap:.72em;font:var(--label)/1 var(--mono);color:var(--muted);letter-spacing:.06em}
+  .meter strong{color:var(--signal);font:var(--count)/1 var(--font-face)}
+  .meter i{height:var(--hair);width:2.6em;background:var(--bracket)}
+  .meter span{font-weight:bold;letter-spacing:.16em}
+  .copy h2{font-size:var(--chapter-size);line-height:1.13;margin:var(--line-gap) 0 var(--small);font-weight:900;letter-spacing:.025em;white-space:nowrap;color:var(--white)}
+  .english{color:var(--dock-ink);font:600 var(--label)/1.4 var(--mono);letter-spacing:.13em}
+  .description{margin:var(--line-gap) 0 calc(var(--line-gap)*1.35);font-size:var(--chapter-font);line-height:1.7;max-width:34em;letter-spacing:.04em;color:var(--soft-text);text-wrap:balance}
+  .open{pointer-events:auto;text-shadow:none;background:var(--white);color:var(--paper);border-left:.26em solid var(--signal);width:max-content;gap:3em;height:var(--action);padding-inline:1.12em;font-weight:800;letter-spacing:.1em;font-size:var(--sign);transition:background .18s}
+  .open svg{width:1.3em;stroke-width:2}.open:hover{background:var(--signal)}
+  .instrument{position:relative;width:var(--dock-width);aspect-ratio:2;margin-bottom:calc(var(--track-button) + var(--line-gap));font-size:var(--dock-type);color:var(--crt);border-block:var(--hair) solid var(--scope-edge);background:var(--scope-shade)}
+  .instrument::after{content:"";position:absolute;inset:0;background:var(--lens);opacity:.5}
+  .trace{position:absolute;width:100%;height:100%;inset:0}
+  .channel{position:absolute;top:4%;left:6%;right:6%;justify-content:space-between;font:600 1em var(--mono);letter-spacing:.13em;text-shadow:var(--glimmer)}
+  .browse{position:absolute;bottom:var(--foot);right:var(--gutter);gap:var(--station-gap);white-space:nowrap;font:var(--hint)/1 var(--mono);color:var(--muted);text-shadow:var(--deck-shadow)}
+  .stops{display:flex;gap:var(--station-gap)}
+  .browse button{position:relative;display:grid;place-items:center;width:var(--track-button);height:var(--track-button);color:var(--white);text-shadow:inherit}
+  .stops button{color:var(--soft-text);letter-spacing:.06em}
+  .stops button::after{content:"";position:absolute;inset:auto 12% 0;height:var(--hair);background:var(--track);transition:background var(--time)}
+  .stops button[aria-current=true]{color:var(--glint);font-weight:800}
+  .stops button[aria-current=true]::after{height:var(--rule);background:var(--beam);box-shadow:var(--scope-glow)}
+  .browse svg{width:1.85em}.browse #next svg{transform:rotate(180deg)}
+  .wheel{position:absolute;inset:0;cursor:grab;touch-action:none;z-index:-1}.wheel:active{cursor:grabbing}
+  .wheel:focus-visible{outline:0}
+  .wheel:focus-visible+.browse .stops button[aria-current=true]{outline:var(--hair) solid var(--beam)}
+  .bar,.copy,.instrument,.browse{transition:opacity var(--time),transform var(--time)}
+  .waiting :is(.bar,.copy,.instrument,.browse),.waiting::before,.quiet :is(.bar,.copy,.instrument,.browse),.quiet::before{opacity:0;pointer-events:none}
+  .waiting .copy{transform:translateY(var(--gap))}.waiting .instrument{transform:translateY(var(--gap)) scale(.96)}
+  .cruising:not(.quiet) .copy{opacity:.65;transform:translateY(var(--small))}
+  .quiet .wheel{cursor:none}.quiet .open{pointer-events:none}
+  .online.shared-view,.shared-view .deck{background:transparent}
+  .shared-view .mechanism,.shared-view .dust{display:none}
+  @media(max-aspect-ratio:6/5),(max-width:760px){
+    .deck{--gutter:var(--pocket-edge);--foot:var(--pocket-foot);--margin:var(--rim);--chapter-size:var(--small-name);--chapter-font:var(--pocket-copy);--action:var(--small-btn);--track-button:min(9.35vw,54px);--station-gap:0px}
+    .deck::before{background:var(--compact-shade)}
+    .station-id span,.tool.text svg{display:none}.tools{gap:0}.tool.text{font-size:var(--copy)}
+    .readout{bottom:calc(var(--foot) + var(--track-button) + var(--line-gap)*1.35)}.copy{width:100%}
+    .english{font-size:var(--fine);letter-spacing:.06em}.description{line-height:1.58;max-width:26em}
+    .open{gap:2em}.browse{left:var(--gutter);justify-content:space-between}.stops{flex:1;justify-content:space-around}
+    .instrument{position:absolute;right:0;bottom:0;margin:0;width:min(36vw,245px)}
+    .description{width:56%}.channel{font-size:.83em}
+  }
+  @media(max-height:560px) and (min-aspect-ratio:6/5){
+    .deck{--foot:var(--bottom-height);--chapter-size:var(--short-name);--action:var(--small-btn);--margin:1.5svh;--button:var(--short-control);--track-button:min(4.2vw,34px);--line-gap:2svh;--dock-width:32svh;--gutter:4vw}
+    .station-id span,.meter i,.meter span,.description{display:none}.meter strong{font-size:1.4em}
+    .tool,.tool.text,.browse{font-size:var(--fine)}.channel{font-size:.78em}.open{font-size:var(--hint);margin-top:var(--line-gap)}
+    .readout{bottom:var(--foot)}.instrument{position:relative;width:var(--dock-width);margin-bottom:calc(var(--track-button) + var(--line-gap))}
+    .browse{left:auto}.copy{width:60%}
+  }
+  @media(max-height:440px) and (min-aspect-ratio:6/5){
+    .english{display:none}.readout{top:34%}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+  <section class="deck" hidden aria-label="环间航道作品库">
+    <canvas class="dust" aria-hidden="true"></canvas>
+    <canvas class="mechanism" aria-hidden="true"></canvas>
+    <div class="bar">
+      <div class="station-id"><svg viewBox="0 0 65 46" aria-hidden="true"><path d="M8 9h41L17 37H4l25-21H0zm29 21h26l-8 7H29z"/><path class="star" d="m53 0 2 10 10 2-10 2-2 10-2-10-10-2 10-2z"/></svg><span><strong>ZHAWU</strong>PORTFOLIO</span></div>
+      <nav class="tools" aria-label="作品库工具">
+        <a class="tool text" id="back" href="../index.html#start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3 12l7 7M3 12h18"/></svg>返回星环</a>
+        <button class="tool text" id="list" type="button" aria-controls="directory" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h3m3 0h12M3 12h3m3 0h12M3 19h3m3 0h12"/></svg>全部作品</button>
+        <button class="tool" type="button" id="view" title="隐藏界面，轻点画面恢复 (H)" aria-label="隐藏界面" aria-keyshortcuts="H" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.6"/></svg></button>
+        <button class="tool" type="button" id="pause" aria-pressed="false" aria-label="暂停预览"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M8 4v16M16 4v16" stroke-width="3"/><path class="on" d="M6 3v18l14-9z"/></svg></button>
+        <button class="tool" type="button" id="full" aria-pressed="false" aria-label="全屏展示"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><path class="on" d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6"/></svg></button>
+      </nav>
+    </div>
+    <div class="readout">
+      <div class="copy">
+        <div class="meter"><strong id="number"></strong> / <b id="total"></b><i></i><span>作品档案</span></div>
+        <h2 id="project" aria-live="polite"></h2>
+        <div class="english"></div>
+        <p class="description"></p>
+        <a class="open" href="../llm-index-2030/index.html">进入作品<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg></a>
+      </div>
+      <div class="instrument" aria-hidden="true">
+        <canvas class="trace"></canvas>
+        <div class="channel"><b id="channel"></b><span id="signal"></span></div>
+      </div>
+    </div>
+    <div class="wheel" role="slider" tabindex="0" aria-label="沿航道切换作品，按 H 隐藏或恢复界面" aria-valuemin="1" aria-valuenow="1"></div>
+    <div class="browse">
+      <button type="button" id="prev" aria-label="上一个作品"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M10 3 3 10l7 7M3 10h22"/></svg></button>
+      <div class="stops" role="group" aria-label="航道停靠点"></div>
+      <button type="button" id="next" aria-label="下一个作品"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M10 3 3 10l7 7M3 10h22"/></svg></button>
+    </div>
+  </section>
+  <div id="directory">
   <header>
     <div class="eyebrow"><span>ZHAWU / PORTFOLIO</span><a class="back" href="../index.html#start">← 返回开场</a></div>
     <h1>一些个人使用AI过程中做的潮酷小垃圾展示</h1>
@@ -74,16 +221,9 @@
     </a>
   </main>
   <footer><span>© ZHAWU / 07</span><a class="back" href="../index.html#start">← 返回开场</a></footer>
-  <script>
-    if (window.parent !== window && location.protocol !== 'file:') {
-      document.querySelectorAll('.back').forEach(link => {
-        link.addEventListener('click', event => {
-          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          window.parent.postMessage('zhawu:back',location.origin);
-        });
-      });
-    }
-  </script>
+  </div>
+  <script src="instrument.js"></script>
+  <script src="passage.js"></script>
+  <script src="horizon.js"></script>
 </body>
 </html>
